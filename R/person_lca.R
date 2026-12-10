@@ -153,12 +153,8 @@ validate_person_lca_start <- function(start, item_names) {
 #' @return named list of class priors and item guessing probabilities
 #' @keywords internal
 make_person_lca_start <- function(pre_test, post_test) {
-  item_fit <- fit_item_lca(
-    pre_test,
-    post_test,
-    na_as = "missing",
-    missing_action = "omit"
-  )
+  counts <- count_item_transitions_impl(pre_test, post_test, policy = "omit")
+  item_fit <- fit_item_lca_counts(counts)
   gamma <- item_fit$params["gamma", , drop = TRUE]
   names(gamma) <- colnames(item_fit$params)
   list(
@@ -246,9 +242,8 @@ fit_person_lca <- function(
     stop("tolerance must be strictly positive.", call. = FALSE)
   }
 
-  response_data <- prepare_response_data(
-    pre_test, post_test, na_as = "missing", missing_action = missing_action
-  )
+  policy <- resolve_missing_policy("missing", missing_action)
+  response_data <- prepare_response_data(pre_test, post_test, policy)
   pre_test <- response_data$pre
   post_test <- response_data$post
   if (any(pre_test == "d" | post_test == "d", na.rm = TRUE)) {

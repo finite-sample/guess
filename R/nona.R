@@ -26,9 +26,7 @@ nona <- function(
     info = "Input vector cannot be NULL"
   )
 
-  result <- normalize_responses(vec, na_as, missing_action)
-  if (normalize_na_as(na_as) == "missing") {
-    result <- result[!is.na(result)]
-  }
-  result
+  policy <- resolve_missing_policy(na_as, missing_action)
+  result <- normalize_responses(vec, policy)
+  result[!is.na(result)]
 }

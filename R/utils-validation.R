@@ -89,45 +89,31 @@ validate_transition_values <- function(pre_test_var, pst_test_var) {
   TRUE
 }
 
-#' Normalize how NA responses are classified
-#' @param na_as whether NA represents an observed don't know response or
-#'   structural missingness
-#' @return one of "dk" or "missing"
+#' Resolve how missing responses enter the analysis
+#' @inheritParams count_transitions
+#' @return One of "dk", "omit", or "error".
 #' @keywords internal
-normalize_na_as <- function(na_as) {
-  match.arg(na_as, c("dk", "missing"))
-}
-
-#' Normalize structural missingness handling
-#' @param missing_action how structural missingness should be handled
-#' @return one of "omit" or "error"
-#' @keywords internal
-normalize_missing_action <- function(missing_action) {
-  match.arg(missing_action, c("omit", "error"))
+resolve_missing_policy <- function(na_as, missing_action) {
+  na_as <- match.arg(na_as, c("dk", "missing"))
+  missing_action <- match.arg(missing_action, c("omit", "error"))
+  if (na_as == "dk") "dk" else missing_action
 }
 
 #' Normalize raw item responses
 #' @param x response vector
-#' @param na_as classification of NA responses
-#' @param missing_action structural missingness handling
+#' @param policy A value returned by `resolve_missing_policy()`.
 #' @return character vector containing "0", "1", "d", or NA
 #' @keywords internal
-normalize_responses <- function(
-  x,
-  na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
-) {
-  na_as <- normalize_na_as(na_as)
-  missing_action <- normalize_missing_action(missing_action)
+normalize_responses <- function(x, policy) {
   x <- as.character(x)
 
   missing <- is.na(x) | toupper(x) == "NA"
   is_dk <- !missing & toupper(x) %in% c("D", "DK")
   x[is_dk] <- "d"
 
-  if (na_as == "dk") {
+  if (policy == "dk") {
     x[missing] <- "d"
-  } else if (missing_action == "error" && any(missing)) {
+  } else if (policy == "error" && any(missing)) {
     stop("Structural missing responses are not allowed when missing_action = \"error\".")
   } else {
     x[missing] <- NA_character_
@@ -147,26 +133,13 @@ normalize_responses <- function(
 #' Normalize paired response data frames
 #' @param pre_test pre-test response data frame
 #' @param pst_test post-test response data frame
-#' @param na_as classification of NA responses
-#' @param missing_action structural missingness handling
+#' @param policy A value returned by `resolve_missing_policy()`.
 #' @return list containing normalized pre-test and post-test data
 #' @keywords internal
-prepare_response_data <- function(
-  pre_test,
-  pst_test,
-  na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
-) {
-  na_as <- normalize_na_as(na_as)
-  missing_action <- normalize_missing_action(missing_action)
+prepare_response_data <- function(pre_test, pst_test, policy) {
   normalize_frame <- function(x) {
     out <- as.data.frame(
-      lapply(
-        x,
-        normalize_responses,
-        na_as = na_as,
-        missing_action = missing_action
-      ),
+      lapply(x, normalize_responses, policy = policy),
       stringsAsFactors = FALSE
     )
     names(out) <- names(x)
@@ -175,9 +148,7 @@ prepare_response_data <- function(
 
   list(
     pre = normalize_frame(pre_test),
-    post = normalize_frame(pst_test),
-    na_as = na_as,
-    missing_action = missing_action
+    post = normalize_frame(pst_test)
   )
 }
 

@@ -4,21 +4,14 @@
 \alias{prepare_response_data}
 \title{Normalize paired response data frames}
 \usage{
-prepare_response_data(
-  pre_test,
-  pst_test,
-  na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
-)
+prepare_response_data(pre_test, pst_test, policy)
 }
 \arguments{
 \item{pre_test}{pre-test response data frame}
 
 \item{pst_test}{post-test response data frame}
 
-\item{na_as}{classification of NA responses}
-
-\item{missing_action}{structural missingness handling}
+\item{policy}{A value returned by `resolve_missing_policy()`.}
 }
 \value{
 list containing normalized pre-test and post-test data

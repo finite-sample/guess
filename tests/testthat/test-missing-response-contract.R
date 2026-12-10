@@ -306,3 +306,15 @@ test_that("NA-coded DK data recover DK learning", {
   fit <- suppressWarnings(fit_item_lca(pre_na, post_na))
   expect_equal(unname(fit$learning[1]), 0.25, tolerance = 0.04)
 })
+
+test_that("missing_action is checked even when NA counts as don't know", {
+  pre <- data.frame(item = c(0, NA))
+  post <- data.frame(item = c(1, 1))
+
+  counts <- count_item_transitions(pre, post, na_as = "d", missing_action = "e")
+  expect_equal(unname(counts["item", c("x01", "xd1")]), c(1L, 1L))
+  expect_error(
+    count_item_transitions(pre, post, na_as = "dk", missing_action = "typo"),
+    "omit.*error"
+  )
+})

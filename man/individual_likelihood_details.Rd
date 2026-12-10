@@ -4,13 +4,7 @@
 \alias{individual_likelihood_details}
 \title{Calculate per-individual log-likelihood details}
 \usage{
-individual_likelihood_details(
-  fit,
-  pre_test,
-  post_test,
-  na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
-)
+individual_likelihood_details(fit, pre_test, post_test, policy)
 }
 \arguments{
 \item{fit}{A `guess_fit` object returned by [fit_item_lca_counts()] or
@@ -20,9 +14,7 @@ individual_likelihood_details(
 
 \item{post_test}{data.frame of post-test responses}
 
-\item{na_as}{classification of NA responses}
-
-\item{missing_action}{structural missingness handling}
+\item{policy}{A value returned by `resolve_missing_policy()`.}
 }
 \value{
 List with per-individual log likelihoods and observed-pair counts.

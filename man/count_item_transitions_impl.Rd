@@ -8,10 +8,9 @@ count_item_transitions_impl(
   pre_test,
   post_test,
   subgroup = NULL,
-  response_schema = c("auto", "binary", "dk"),
+  response_schema = "auto",
   include_aggregate = FALSE,
-  na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
+  policy
 )
 }
 \arguments{
@@ -21,15 +20,12 @@ count_item_transitions_impl(
 
 \item{subgroup}{Optional logical vector selecting observations to count.}
 
+\item{response_schema}{Transition cells to include.}
+
 \item{include_aggregate}{Whether to append an `aggregate` row containing
 column sums across items.}
 
-\item{na_as}{Classification of `NA` responses: `"dk"` treats them as
-observed don't-know responses and `"missing"` treats them as structural
-missingness.}
-
-\item{missing_action}{How to handle structural missingness: `"omit"`
-excludes incomplete pairs and `"error"` rejects them.}
+\item{policy}{A value returned by `resolve_missing_policy()`.}
 }
 \value{
 A visible integer matrix with items in rows and transition cells in

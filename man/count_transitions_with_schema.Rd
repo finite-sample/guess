@@ -8,9 +8,8 @@ count_transitions_with_schema(
   pre_test,
   post_test,
   subgroup = NULL,
-  response_schema = c("auto", "binary", "dk"),
-  na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
+  response_schema = "auto",
+  policy
 )
 }
 \arguments{
@@ -20,12 +19,9 @@ count_transitions_with_schema(
 
 \item{subgroup}{Optional logical vector selecting observations to count.}
 
-\item{na_as}{Classification of `NA` responses: `"dk"` treats them as
-observed don't-know responses and `"missing"` treats them as structural
-missingness.}
+\item{response_schema}{Transition cells to include.}
 
-\item{missing_action}{How to handle structural missingness: `"omit"`
-excludes incomplete pairs and `"error"` rejects them.}
+\item{policy}{A value returned by `resolve_missing_policy()`.}
 }
 \value{
 A visible named integer vector. Binary schemas contain `x00`, `x01`,

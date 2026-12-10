@@ -70,8 +70,7 @@ assess_item_lca_fit <- function(
     pre_test,
     post_test,
     response_schema = response_schema,
-    na_as = na_as,
-    missing_action = missing_action
+    policy = resolve_missing_policy(na_as, missing_action)
   )
   expected <- matrix(
     NA_real_,

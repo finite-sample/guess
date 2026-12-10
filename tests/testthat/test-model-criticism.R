@@ -51,11 +51,7 @@ test_that("response_to_cell maps correctly for nodk", {
   expect_equal(response_to_cell(0, 1, FALSE), 2)
   expect_equal(response_to_cell(1, 0, FALSE), 3)
   expect_equal(response_to_cell(1, 1, FALSE), 4)
-  expect_true(is.na(response_to_cell(
-    NA, 0, FALSE,
-    na_as = "missing"
-  )))
-  expect_error(response_to_cell(NA, 0, FALSE), "require a DK model")
+  expect_true(is.na(response_to_cell(NA, 0, FALSE)))
   expect_error(response_to_cell("d", 1, FALSE), "require a DK model")
 })
 

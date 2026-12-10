@@ -45,9 +45,8 @@ stnd_cor <- function(pre_test = NULL, post_test = NULL, guessing_probability = N
   validate_dataframe(post_test, "post_test")
   validate_compatible_dataframes(pre_test, post_test)
   validate_guessing_probability(guessing_probability, length(pre_test))
-  response_data <- prepare_response_data(
-    pre_test, post_test, na_as, missing_action
-  )
+  policy <- resolve_missing_policy(na_as, missing_action)
+  response_data <- prepare_response_data(pre_test, post_test, policy)
   pre_test <- response_data$pre
   post_test <- response_data$post
 

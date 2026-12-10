@@ -27,8 +27,8 @@ named.}
 observed don't-know responses and `"missing"` treats them as structural
 missingness.}
 
-\item{missing_action}{How to handle structural missingness: `"omit"`
-excludes incomplete pairs and `"error"` rejects them.}
+\item{missing_action}{When `na_as = "missing"`, `"omit"` excludes
+incomplete pairs and `"error"` rejects them.}
 }
 \value{
 A visible named integer vector of binary or don't-know transition

@@ -4,18 +4,12 @@
 \alias{normalize_responses}
 \title{Normalize raw item responses}
 \usage{
-normalize_responses(
-  x,
-  na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
-)
+normalize_responses(x, policy)
 }
 \arguments{
 \item{x}{response vector}
 
-\item{na_as}{classification of NA responses}
-
-\item{missing_action}{structural missingness handling}
+\item{policy}{A value returned by `resolve_missing_policy()`.}
 }
 \value{
 character vector containing "0", "1", "d", or NA

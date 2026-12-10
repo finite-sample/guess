@@ -50,9 +50,7 @@ assess_item_lca_fit <- function(
   na_as = c("dk", "missing"),
   missing_action = c("omit", "error")
 ) {
-  if (length(list(...)) > 0L) {
-    stop("`...` must be empty.", call. = FALSE)
-  }
+  rlang::check_dots_empty()
   validate_item_lca_fit(fit)
   validate_dataframe(pre_test, "pre_test")
   validate_dataframe(post_test, "post_test")
@@ -72,8 +70,7 @@ assess_item_lca_fit <- function(
     pre_test,
     post_test,
     response_schema = response_schema,
-    na_as = na_as,
-    missing_action = missing_action
+    policy = resolve_missing_policy(na_as, missing_action)
   )
   expected <- matrix(
     NA_real_,

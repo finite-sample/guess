@@ -39,10 +39,8 @@ lca_se <- function(pre_test = NULL, post_test = NULL, n_resamples = 100,
   post_test <- post_test[item_names]
   assert_int(n_resamples, lower = 2L, .var.name = "n_resamples")
   n_items <- ncol(pre_test)
-  transmatrix <- count_item_transitions(
-    pre_test, post_test,
-    na_as = na_as, missing_action = missing_action
-  )
+  policy <- resolve_missing_policy(na_as, missing_action)
+  transmatrix <- count_item_transitions_impl(pre_test, post_test, policy = policy)
   bootstrap_schema <- if (ncol(transmatrix) == 9L) "dk" else "binary"
   n_params <- ifelse(ncol(transmatrix) == 4, 4, 8)
 
@@ -67,7 +65,7 @@ lca_se <- function(pre_test = NULL, post_test = NULL, n_resamples = 100,
       post_test[resample_rows, , drop = FALSE],
       response_schema = bootstrap_schema,
       include_aggregate = TRUE,
-      na_as = na_as, missing_action = missing_action
+      policy = policy
     )
     resamp_results[[i]] <- fit_item_lca_counts(transmatrix_i)
     resamp_effects[i, seq_len(n_items)] <- resamp_results[[i]]$learning

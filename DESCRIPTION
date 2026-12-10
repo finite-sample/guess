@@ -19,6 +19,7 @@ Depends:
     R (>= 4.0.0)
 Imports:
     Rsolnp (>= 2.0.1),
+    rlang,
     stats,
     checkmate
 License: MIT + file LICENSE

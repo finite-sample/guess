@@ -39,20 +39,9 @@ cell_probs <- function(params) {
 #' @param pre character vector of pre-test responses ("0", "1", or "d")
 #' @param post character vector of post-test responses ("0", "1", or "d")
 #' @param has_dk logical; whether model includes don't know
-#' @param na_as classification of NA responses
-#' @param missing_action structural missingness handling
 #' @return integer vector of cell indices
 #' @keywords internal
-response_to_cell <- function(
-  pre,
-  post,
-  has_dk = FALSE,
-  na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
-) {
-  pre <- normalize_responses(pre, na_as, missing_action)
-  post <- normalize_responses(post, na_as, missing_action)
-
+response_to_cell <- function(pre, post, has_dk = FALSE) {
   if (!has_dk) {
     if (any(pre == "d" | post == "d", na.rm = TRUE)) {
       stop("Don't know responses require a DK model.")
@@ -188,17 +177,10 @@ score_item_lca <- function(fit, transition_counts) {
 #'   [fit_item_lca()].
 #' @param pre_test data.frame of pre-test responses
 #' @param post_test data.frame of post-test responses
-#' @param na_as classification of NA responses
-#' @param missing_action structural missingness handling
+#' @param policy A value returned by `resolve_missing_policy()`.
 #' @return List with per-individual log likelihoods and observed-pair counts.
 #' @keywords internal
-individual_likelihood_details <- function(
-  fit,
-  pre_test,
-  post_test,
-  na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
-) {
+individual_likelihood_details <- function(fit, pre_test, post_test, policy) {
   validate_item_lca_fit(fit)
   validate_dataframe(pre_test, "pre_test")
   validate_dataframe(post_test, "post_test")
@@ -210,9 +192,7 @@ individual_likelihood_details <- function(
     )
   }
   post_test <- post_test[item_names]
-  response_data <- prepare_response_data(
-    pre_test, post_test, na_as, missing_action
-  )
+  response_data <- prepare_response_data(pre_test, post_test, policy)
   pre_test <- response_data$pre
   post_test <- response_data$post
 
@@ -229,10 +209,7 @@ individual_likelihood_details <- function(
 
   for (j in seq_len(n_items)) {
     probs <- cell_probs(param_matrix[, j])
-    cells <- response_to_cell(
-      pre_test[[j]], post_test[[j]], has_dk,
-      na_as = "missing", missing_action = "omit"
-    )
+    cells <- response_to_cell(pre_test[[j]], post_test[[j]], has_dk)
     observed <- !is.na(cells)
     n_obs <- n_obs + observed
     log_likelihoods[observed] <- log_likelihoods[observed] +
@@ -272,12 +249,9 @@ score_individual_lca <- function(
   na_as = c("dk", "missing"),
   missing_action = c("omit", "error")
 ) {
-  if (length(list(...)) > 0L) {
-    stop("`...` must be empty.", call. = FALSE)
-  }
-  details <- individual_likelihood_details(
-    fit, pre_test, post_test, na_as, missing_action
-  )
+  rlang::check_dots_empty()
+  policy <- resolve_missing_policy(na_as, missing_action)
+  details <- individual_likelihood_details(fit, pre_test, post_test, policy)
   n_observations <- details$n_obs
   mean_log_likelihood <- rep(NA_real_, length(n_observations))
   observed <- n_observations > 0L
@@ -356,9 +330,7 @@ cv_individual_lca <- function(
   na_as = c("dk", "missing"),
   missing_action = c("omit", "error")
 ) {
-  if (length(list(...)) > 0L) {
-    stop("`...` must be empty.", call. = FALSE)
-  }
+  rlang::check_dots_empty()
   validate_dataframe(pre_test, "pre_test")
   validate_dataframe(post_test, "post_test")
   item_names <- validate_paired_item_names(pre_test, post_test)
@@ -375,10 +347,8 @@ cv_individual_lca <- function(
 
   fold_ids <- fold_assignment(n_ind, k, seed)
 
-  schema_counts <- count_item_transitions(
-    pre_test, post_test,
-    na_as = na_as, missing_action = missing_action
-  )
+  policy <- resolve_missing_policy(na_as, missing_action)
+  schema_counts <- count_item_transitions_impl(pre_test, post_test, policy = policy)
   response_schema <- if (ncol(schema_counts) == 9L) "dk" else "binary"
 
   results <- vector("list", k)
@@ -392,8 +362,7 @@ cv_individual_lca <- function(
         pre_test[train_idx, , drop = FALSE],
         post_test[train_idx, , drop = FALSE],
         response_schema = response_schema,
-        na_as = na_as,
-        missing_action = missing_action
+        policy = policy
       )
       fit_item_lca_counts(tm, start = start, control = control)
     }, error = function(error) {
@@ -407,7 +376,7 @@ cv_individual_lca <- function(
       fit,
       pre_test[train_idx, , drop = FALSE],
       post_test[train_idx, , drop = FALSE],
-      na_as, missing_action
+      policy
     )
     train_ll <- sum(train_details$log_likelihood)
 
@@ -415,7 +384,7 @@ cv_individual_lca <- function(
       fit,
       pre_test[test_idx, , drop = FALSE],
       post_test[test_idx, , drop = FALSE],
-      na_as, missing_action
+      policy
     )
     test_ll <- sum(test_details$log_likelihood)
     test_obs <- sum(test_details$n_obs)
@@ -533,15 +502,15 @@ estimate_logit_score <- function(
 ) {
   assert_data_frame(responses, min.rows = 1L, min.cols = 1L)
 
+  policy <- resolve_missing_policy(na_as, missing_action)
   responses <- as.data.frame(
-    lapply(
-      responses,
-      normalize_responses,
-      na_as = na_as,
-      missing_action = missing_action
-    ),
+    lapply(responses, normalize_responses, policy = policy),
     stringsAsFactors = FALSE
   )
+  logit_score_from_responses(responses)
+}
+
+logit_score_from_responses <- function(responses) {
   responses[responses == "d"] <- "0"
   responses <- matrix(
     as.numeric(as.matrix(responses)),
@@ -580,13 +549,13 @@ cross_sectional_learning <- function(
   validate_dataframe(post_test, "post_test")
   item_names <- validate_paired_item_names(pre_test, post_test)
   post_test <- post_test[item_names]
-  response_data <- prepare_response_data(
-    pre_test, post_test, na_as, missing_action
-  )
+  policy <- resolve_missing_policy(na_as, missing_action)
+  response_data <- prepare_response_data(pre_test, post_test, policy)
   pre_test <- response_data$pre
   post_test <- response_data$post
+  assert_data_frame(pre_test, min.rows = 1L, min.cols = 1L)
 
-  if (response_data$na_as == "missing") {
+  if (policy == "omit") {
     for (j in seq_len(ncol(pre_test))) {
       complete <- !is.na(pre_test[[j]]) & !is.na(post_test[[j]])
       pre_test[[j]][!complete] <- NA_character_
@@ -594,15 +563,8 @@ cross_sectional_learning <- function(
     }
   }
 
-  score_pre <- estimate_logit_score(
-    pre_test,
-    na_as = "missing", missing_action = "omit"
-  )
-  score_post <- estimate_logit_score(
-    post_test,
-    na_as = "missing", missing_action = "omit"
-  )
-
+  score_pre <- logit_score_from_responses(pre_test)
+  score_post <- logit_score_from_responses(post_test)
   score_post - score_pre
 }
 

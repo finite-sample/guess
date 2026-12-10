@@ -43,8 +43,10 @@ contact:
 - family-names: Sood
   given-names: Gaurav
 keywords:
-- adjust-estimates
-- bias
-- cran
+- latent-class-analysis
 - learning
+- measurement-error
+- psychometrics
+- r
+- r-package
 

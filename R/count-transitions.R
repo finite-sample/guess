@@ -7,8 +7,6 @@
 #'
 #' @param pre_test Required vector of pre-test item responses.
 #' @param post_test Required vector of post-test item responses.
-#' @param ... Must be empty. Its presence requires optional arguments to be
-#'   named.
 #' @param subgroup Optional logical vector selecting observations to count.
 #' @param na_as Classification of `NA` responses: `"dk"` treats them as
 #'   observed don't-know responses and `"missing"` treats them as structural
@@ -32,15 +30,11 @@
 count_transitions_with_schema <- function(
   pre_test,
   post_test,
-  ...,
   subgroup = NULL,
   response_schema = c("auto", "binary", "dk"),
   na_as = c("dk", "missing"),
   missing_action = c("omit", "error")
 ) {
-  if (length(list(...)) > 0L) {
-    stop("`...` must be empty.", call. = FALSE)
-  }
   validate_required(pre_test = pre_test, post_test = post_test)
   validate_equal_length(pre_test, post_test, "pre_test", "post_test")
   validate_subgroup(subgroup, length(pre_test))
@@ -83,6 +77,8 @@ count_transitions_with_schema <- function(
 #' The response-cell schema is inferred after applying `na_as`: binary data use
 #' four cells and observed don't-know responses use nine.
 #'
+#' @param ... Must be empty. Its presence requires optional arguments to be
+#'   named.
 #' @inheritParams count_transitions_with_schema
 #' @return A visible named integer vector of binary or don't-know transition
 #'   cells in canonical order.
@@ -95,13 +91,10 @@ count_transitions <- function(
   na_as = c("dk", "missing"),
   missing_action = c("omit", "error")
 ) {
-  if (length(list(...)) > 0L) {
-    stop("`...` must be empty.", call. = FALSE)
-  }
+  rlang::check_dots_empty()
   count_transitions_with_schema(
     pre_test,
     post_test,
-    ...,
     subgroup = subgroup,
     response_schema = "auto",
     na_as = na_as,

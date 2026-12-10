@@ -5,8 +5,6 @@
 #'
 #' @param pre_test Data frame containing one pre-test item per column.
 #' @param post_test Data frame containing the corresponding post-test items.
-#' @param ... Must be empty. Its presence requires optional arguments to be
-#'   named.
 #' @param subgroup Optional logical vector selecting observations to count.
 #' @param include_aggregate Whether to append an `aggregate` row containing
 #'   column sums across items.
@@ -33,16 +31,12 @@
 count_item_transitions_impl <- function(
   pre_test,
   post_test,
-  ...,
   subgroup = NULL,
   response_schema = c("auto", "binary", "dk"),
   include_aggregate = FALSE,
   na_as = c("dk", "missing"),
   missing_action = c("omit", "error")
 ) {
-  if (length(list(...)) > 0L) {
-    stop("`...` must be empty.", call. = FALSE)
-  }
 
   assert_data_frame(
     pre_test,
@@ -94,6 +88,8 @@ count_item_transitions_impl <- function(
 #' Apply [count_transitions()] to each named item shared by pre-test and
 #' post-test data. The response-cell schema is inferred after applying `na_as`.
 #'
+#' @param ... Must be empty. Its presence requires optional arguments to be
+#'   named.
 #' @inheritParams count_item_transitions_impl
 #' @return A visible integer matrix with items in rows and inferred transition
 #'   cells in columns.
@@ -107,13 +103,10 @@ count_item_transitions <- function(
   na_as = c("dk", "missing"),
   missing_action = c("omit", "error")
 ) {
-  if (length(list(...)) > 0L) {
-    stop("`...` must be empty.", call. = FALSE)
-  }
+  rlang::check_dots_empty()
   count_item_transitions_impl(
     pre_test,
     post_test,
-    ...,
     subgroup = subgroup,
     response_schema = "auto",
     include_aggregate = include_aggregate,

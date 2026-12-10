@@ -7,7 +7,6 @@
 count_transitions_with_schema(
   pre_test,
   post_test,
-  ...,
   subgroup = NULL,
   response_schema = c("auto", "binary", "dk"),
   na_as = c("dk", "missing"),
@@ -18,9 +17,6 @@ count_transitions_with_schema(
 \item{pre_test}{Required vector of pre-test item responses.}
 
 \item{post_test}{Required vector of post-test item responses.}
-
-\item{...}{Must be empty. Its presence requires optional arguments to be
-named.}
 
 \item{subgroup}{Optional logical vector selecting observations to count.}
 

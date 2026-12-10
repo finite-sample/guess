@@ -7,7 +7,6 @@
 count_item_transitions_impl(
   pre_test,
   post_test,
-  ...,
   subgroup = NULL,
   response_schema = c("auto", "binary", "dk"),
   include_aggregate = FALSE,
@@ -19,9 +18,6 @@ count_item_transitions_impl(
 \item{pre_test}{Data frame containing one pre-test item per column.}
 
 \item{post_test}{Data frame containing the corresponding post-test items.}
-
-\item{...}{Must be empty. Its presence requires optional arguments to be
-named.}
 
 \item{subgroup}{Optional logical vector selecting observations to count.}
 

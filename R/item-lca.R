@@ -37,9 +37,7 @@ fit_item_lca_counts <- function(
   start = NULL,
   control = list()
 ) {
-  if (length(list(...)) > 0L) {
-    stop("`...` must be empty.", call. = FALSE)
-  }
+  rlang::check_dots_empty()
   if (!is.list(control)) {
     stop("control must be a list.", call. = FALSE)
   }
@@ -155,9 +153,7 @@ fit_item_lca <- function(
   start = NULL,
   control = list()
 ) {
-  if (length(list(...)) > 0L) {
-    stop("`...` must be empty.", call. = FALSE)
-  }
+  rlang::check_dots_empty()
   call <- match.call()
   transition_counts <- count_item_transitions(
     pre_test,

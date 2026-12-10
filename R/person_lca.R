@@ -222,9 +222,7 @@ fit_person_lca <- function(
   max_iterations = 1000L,
   tolerance = sqrt(.Machine$double.eps)
 ) {
-  if (length(list(...)) > 0L) {
-    stop("`...` must be empty.", call. = FALSE)
-  }
+  rlang::check_dots_empty()
   assert_data_frame(pre_test, min.rows = 1L, min.cols = 1L, .var.name = "pre_test")
   assert_data_frame(
     post_test,

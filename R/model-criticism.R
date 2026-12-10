@@ -272,9 +272,7 @@ score_individual_lca <- function(
   na_as = c("dk", "missing"),
   missing_action = c("omit", "error")
 ) {
-  if (length(list(...)) > 0L) {
-    stop("`...` must be empty.", call. = FALSE)
-  }
+  rlang::check_dots_empty()
   details <- individual_likelihood_details(
     fit, pre_test, post_test, na_as, missing_action
   )
@@ -356,9 +354,7 @@ cv_individual_lca <- function(
   na_as = c("dk", "missing"),
   missing_action = c("omit", "error")
 ) {
-  if (length(list(...)) > 0L) {
-    stop("`...` must be empty.", call. = FALSE)
-  }
+  rlang::check_dots_empty()
   validate_dataframe(pre_test, "pre_test")
   validate_dataframe(post_test, "post_test")
   item_names <- validate_paired_item_names(pre_test, post_test)

@@ -41,3 +41,14 @@ Evaluates a fitted item-level latent-class model on paired individual
 responses. The aggregate likelihood equals [score_item_lca()] applied to
 transition counts made from the same responses.
 }
+\section{Pairing respondents}{
+
+Supply rows in the same order. With automatic row names, pairing is by
+position. To check respondent identity, set row names to respondent IDs on
+both frames. Different row names or order raise \code{guess_pairing_error}.
+Matching row names only verify the supplied labels.
+}
+
+\seealso{
+\link{score_item_lca} for scoring transition counts.
+}

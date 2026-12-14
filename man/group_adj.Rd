@@ -42,6 +42,14 @@ Adjusts observed 1s based on propensity to guess (based on
   observed 0s) and an item-level guessing probability.
 You can also put in your best estimate of hidden knowledge behind don't know responses.
 }
+\section{Pairing respondents}{
+
+Supply rows in the same order. With automatic row names, pairing is by
+position. To check respondent identity, set row names to respondent IDs on
+both frames. Different row names or order raise \code{guess_pairing_error}.
+Matching row names only verify the supplied labels.
+}
+
 \examples{
 pre_test_var <- data.frame(item = c(1, 0, 0, 1, "d", "d", 0, 1, NA))
 post_test_var <- data.frame(item = c(1, NA, 1, "d", 1, 0, 1, 1, "d"))

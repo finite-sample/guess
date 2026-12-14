@@ -18,6 +18,7 @@
 #'   \item{mean_learning}{mean learning estimates}
 #'   \item{learning_standard_error}{standard error of learning by item}
 #'
+#' @inheritSection count_item_transitions Pairing respondents
 #' @export
 #'
 #' @examples

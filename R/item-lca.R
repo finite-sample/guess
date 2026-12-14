@@ -25,6 +25,7 @@
 #' Galanos, A., and Ye, Y. (2025). *Rsolnp: General Non-Linear Optimization*.
 #' R package version 2.0.1.
 #'
+#' @seealso \link{guess_summaries} for sample counts and diagnostic summaries.
 #' @export
 #' @examples
 #' pre_test <- data.frame(item1 = c(1, 0, 0, 1, 0))
@@ -92,7 +93,7 @@ fit_item_lca_counts <- function(
     )
   }
 
-  new_guess_fit(
+  fit <- new_guess_fit(
     params = params,
     learning = learning,
     n_items = nrow(transition_counts),
@@ -102,6 +103,8 @@ fit_item_lca_counts <- function(
     aggregate = aggregate_fit,
     call = match.call()
   )
+  fit$coverage <- sample_coverage(rowSums(transition_counts))
+  fit
 }
 
 #' Fit item-wise latent-class models to paired responses
@@ -138,6 +141,8 @@ fit_item_lca_counts <- function(
 #' Galanos, A., and Ye, Y. (2025). *Rsolnp: General Non-Linear Optimization*.
 #' R package version 2.0.1.
 #'
+#' @inheritSection count_item_transitions Pairing respondents
+#' @seealso \link{guess_summaries} for sample counts and diagnostic summaries.
 #' @export
 #' @examples
 #' sim <- simulate_lca(n = 500, n_items = 2, seed = 123)
@@ -167,6 +172,10 @@ fit_item_lca <- function(
     transition_counts,
     start = start,
     control = control
+  )
+  fit$coverage <- response_coverage(
+    pre_test, post_test, resolve_missing_policy(na_as, missing_action),
+    fit$coverage$by_item, subgroup
   )
   fit$call <- call
   fit

@@ -12,6 +12,7 @@
 #' @param missing_action How to handle structural missingness: `"omit"`
 #'   excludes it and `"error"` rejects it.
 #' @return list of pre and post adjusted responses
+#' @inheritSection count_item_transitions Pairing respondents
 #' @export
 #'
 #' @examples

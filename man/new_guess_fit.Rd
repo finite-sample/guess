@@ -36,7 +36,7 @@ new_guess_fit(
 object of class "guess_fit"
 }
 \description{
-Print, summary, coef, vcov, and confint methods for guess model fits
+Print, summary, and coef methods for guess model fits
 and cross-validation results.
 Create a guess_fit object
 }

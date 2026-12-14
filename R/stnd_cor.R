@@ -25,6 +25,7 @@
 #'
 #' @return   a list of three vectors, carrying pre-treatment corrected scores,
 #'   post-treatment scores, and adjusted estimates of learning
+#' @inheritSection count_item_transitions Pairing respondents
 #' @export
 #' @examples
 #' # Without DK

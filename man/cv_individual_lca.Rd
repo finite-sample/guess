@@ -54,3 +54,14 @@ respondents, and scores the held-out respondents. Each fold must fit and
 converge; a failed fold stops with its fold number rather than silently
 changing the estimand by omitting its held-out responses.
 }
+\section{Pairing respondents}{
+
+Supply rows in the same order. With automatic row names, pairing is by
+position. To check respondent identity, set row names to respondent IDs on
+both frames. Different row names or order raise \code{guess_pairing_error}.
+Matching row names only verify the supplied labels.
+}
+
+\seealso{
+\link{guess_summaries} for sample counts and diagnostic summaries.
+}

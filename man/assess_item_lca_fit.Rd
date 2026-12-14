@@ -49,6 +49,14 @@ accounted for by its three free parameters, so it has zero degrees of freedom
 and no p-value. The don't-know model has one remaining over-identifying
 restriction and therefore one degree of freedom.
 }
+\section{Pairing respondents}{
+
+Supply rows in the same order. With automatic row names, pairing is by
+position. To check respondent identity, set row names to respondent IDs on
+both frames. Different row names or order raise \code{guess_pairing_error}.
+Matching row names only verify the supplied labels.
+}
+
 \examples{
 sim <- simulate_lca_dk(n = 500, n_items = 2, seed = 123)
 fit <- fit_item_lca(sim$pre, sim$post)
@@ -62,4 +70,7 @@ Magazine*, 50(302), 157--175. doi:10.1080/14786440009463897.
 
 Cor, M. K., and Sood, G. (2016). Guessing and Forgetting: A Latent Class
 Model for Measuring Learning. *Political Analysis*, 24(2), 226--242.
+}
+\seealso{
+\link{guess_summaries} for sample counts and diagnostic summaries.
 }

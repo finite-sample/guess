@@ -31,6 +31,14 @@ Applies the logistic function to the difference in cross-sectional logit
 scores. The result is bounded in [0, 1], but is not a calibrated probability
 of learning and is not an IRT estimate.
 }
+\section{Pairing respondents}{
+
+Supply rows in the same order. With automatic row names, pairing is by
+position. To check respondent identity, set row names to respondent IDs on
+both frames. Different row names or order raise \code{guess_pairing_error}.
+Matching row names only verify the supplied labels.
+}
+
 \examples{
 sim <- simulate_lca(n = 100, gk = 0.30, seed = 123, return_classes = TRUE)
 learning_score <- cross_sectional_learning_score(sim$pre, sim$post)

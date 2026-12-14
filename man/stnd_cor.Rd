@@ -47,6 +47,14 @@ By default, the vector carrying adjusted learning estimates takes same
 item names as the pre_test items. However you can assign a vector of names
 separately via \code{item_names}.
 }
+\section{Pairing respondents}{
+
+Supply rows in the same order. With automatic row names, pairing is by
+position. To check respondent identity, set row names to respondent IDs on
+both frames. Different row names or order raise \code{guess_pairing_error}.
+Matching row names only verify the supplied labels.
+}
+
 \examples{
 # Without DK
 pre_test <- data.frame(item1 = c(1, 0, 0, 1, 0), item2 = c(1, NA, 0, 1, 0))

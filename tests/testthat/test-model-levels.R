@@ -16,7 +16,8 @@ test_that("item and person/item models expose distinct fitted structures", {
     person_fit,
     c(
       "class_priors", "gamma", "posterior", "log_likelihood",
-      "n_items", "n_obs", "iterations", "converged", "call"
+      "n_items", "n_obs", "coverage", "iterations", "converged",
+      "max_change", "tolerance", "call"
     )
   )
   expect_equal(nrow(person_fit$posterior), 2500L)

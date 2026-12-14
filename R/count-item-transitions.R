@@ -88,6 +88,12 @@ count_item_transitions_impl <- function(
 #' @inheritParams count_item_transitions_impl
 #' @return A visible integer matrix with items in rows and inferred transition
 #'   cells in columns.
+#' @section Pairing respondents:
+#' Supply rows in the same order. With automatic row names, pairing is by
+#' position. To check respondent identity, set row names to respondent IDs on
+#' both frames. Different row names or order raise \code{guess_pairing_error}.
+#' Matching row names only verify the supplied labels.
+#' @seealso \link{fit_item_lca_counts} for estimation from the resulting counts.
 #' @export
 count_item_transitions <- function(
   pre_test,

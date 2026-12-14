@@ -118,3 +118,17 @@ test_that("automatic labels alone do not establish respondent identity", {
   expect_error(cross_sectional_learning(sim$pre, post), class = "guess_pairing_error")
   expect_error(lca_adj(sim$pre, post), class = "guess_pairing_error")
 })
+
+test_that("mixed frame types preserve pairing through resampling", {
+  skip_if_not_installed("tibble")
+  sim <- simulate_lca(n = 300, n_items = 3, seed = 1)
+  cv <- function(x, y) cv_individual_lca(x, y, k = 3, seed = 1)$fold_results
+  boot <- function(x, y) lca_se(x, y, n_resamples = 3, seed = 1)
+  for (run in list(cv, boot)) {
+    expected <- run(sim$pre, sim$post)
+    expect_equal(run(tibble::as_tibble(sim$pre), sim$post), expected)
+    expect_equal(run(sim$pre, tibble::as_tibble(sim$post)), expected)
+    reversed <- sim$post[nrow(sim$post):1, ]
+    expect_error(run(tibble::as_tibble(sim$pre), reversed), class = "guess_pairing_error")
+  }
+})

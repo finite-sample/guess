@@ -338,7 +338,9 @@ cv_individual_lca <- function(
   validate_dataframe(pre_test, "pre_test")
   validate_dataframe(post_test, "post_test")
   item_names <- validate_paired_item_names(pre_test, post_test)
-  post_test <- post_test[item_names]
+  # After checking IDs, use the same row-name rules for both resampled frames.
+  pre_test <- as.data.frame(pre_test)
+  post_test <- as.data.frame(post_test)[item_names]
   assert_int(k, lower = 2L)
   if (!is.null(seed)) assert_int(seed)
   if (!is.list(control)) stop("control must be a list.", call. = FALSE)

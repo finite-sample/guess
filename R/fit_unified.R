@@ -37,6 +37,8 @@
 #' Cor, M. K., and Sood, G. (2016). Guessing and Forgetting: A Latent Class
 #' Model for Measuring Learning. *Political Analysis*, 24(2), 226--242.
 #'
+#' @inheritSection count_item_transitions Pairing respondents
+#' @seealso \link{guess_summaries} for sample counts and diagnostic summaries.
 #' @export
 #' @examples
 #' sim <- simulate_lca_dk(n = 500, n_items = 2, seed = 123)
@@ -66,11 +68,12 @@ assess_item_lca_fit <- function(
   post_test <- post_test[input_items]
   fit_params <- fit$params[, input_items, drop = FALSE]
   response_schema <- if (fit$model_type == "dk") "dk" else "binary"
+  policy <- resolve_missing_policy(na_as, missing_action)
   observed <- count_item_transitions_impl(
     pre_test,
     post_test,
     response_schema = response_schema,
-    policy = resolve_missing_policy(na_as, missing_action)
+    policy = policy
   )
   expected <- matrix(
     NA_real_,
@@ -129,6 +132,7 @@ assess_item_lca_fit <- function(
         n_observations = n_observations,
         row.names = rownames(observed)
       ),
+      coverage = response_coverage(pre_test, post_test, policy, n_observations),
       observed = observed,
       expected = expected,
       residuals = residuals,

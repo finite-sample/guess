@@ -203,6 +203,8 @@ make_person_lca_start <- function(pre_test, post_test) {
 #' from Incomplete Data via the EM Algorithm. *Journal of the Royal Statistical
 #' Society: Series B*, 39(1), 1--38.
 #'
+#' @inheritSection count_item_transitions Pairing respondents
+#' @seealso \link{guess_summaries} for sample counts and diagnostic summaries.
 #' @export
 #' @examples
 #' sim <- simulate_lca(n = 500, n_items = 4, seed = 123)
@@ -226,6 +228,7 @@ fit_person_lca <- function(
     min.cols = 1L,
     .var.name = "post_test"
   )
+  pairing <- pairing_mode(pre_test, post_test)
   respondent_ids <- rownames(pre_test)
   item_names <- validate_paired_item_names(pre_test, post_test)
   post_test <- post_test[item_names]
@@ -324,8 +327,14 @@ fit_person_lca <- function(
       log_likelihood = expected$log_likelihood,
       n_items = n_items,
       n_obs = sum(complete),
+      coverage = sample_coverage(
+        colSums(complete), nrow(complete), n_contributors = sum(observed_person),
+        pairing = pairing, policy = policy
+      ),
       iterations = iteration,
       converged = converged,
+      max_change = change,
+      tolerance = tolerance,
       call = match.call()
     ),
     class = "guess_person_fit"

@@ -27,6 +27,14 @@ numeric vector of learning scores (post - pre)
 Estimates learning as the difference in logit scores between post and pre.
 This ignores the transition structure that the LCA model uses.
 }
+\section{Pairing respondents}{
+
+Supply rows in the same order. With automatic row names, pairing is by
+position. To check respondent identity, set row names to respondent IDs on
+both frames. Different row names or order raise \code{guess_pairing_error}.
+Matching row names only verify the supplied labels.
+}
+
 \examples{
 sim <- simulate_lca(n = 100, gk = 0.30, seed = 123, return_classes = TRUE)
 learning_cs <- cross_sectional_learning(sim$pre, sim$post)

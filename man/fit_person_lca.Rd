@@ -53,6 +53,14 @@ The model accepts binary responses and structural missingness only. It assumes
 each person has one `gg`, `gk`, or `kk` trajectory across all items and that
 observed item pairs are conditionally independent given that trajectory.
 }
+\section{Pairing respondents}{
+
+Supply rows in the same order. With automatic row names, pairing is by
+position. To check respondent identity, set row names to respondent IDs on
+both frames. Different row names or order raise \code{guess_pairing_error}.
+Matching row names only verify the supplied labels.
+}
+
 \examples{
 sim <- simulate_lca(n = 500, n_items = 4, seed = 123)
 fit <- fit_person_lca(sim$pre, sim$post)
@@ -66,4 +74,7 @@ Model for Measuring Learning. *Political Analysis*, 24(2), 226--242.
 Dempster, A. P., Laird, N. M., and Rubin, D. B. (1977). Maximum Likelihood
 from Incomplete Data via the EM Algorithm. *Journal of the Royal Statistical
 Society: Series B*, 39(1), 1--38.
+}
+\seealso{
+\link{guess_summaries} for sample counts and diagnostic summaries.
 }

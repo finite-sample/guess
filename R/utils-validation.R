@@ -26,6 +26,7 @@ validate_compatible_dataframes <- function(pre_test, pst_test) {
   if (nrow(pre_test) != nrow(pst_test)) {
     stop("Number of rows in pre_test and pst_test must be the same.")
   }
+  validate_pairing(pre_test, pst_test)
   TRUE
 }
 
@@ -35,6 +36,7 @@ validate_compatible_dataframes <- function(pre_test, pst_test) {
 #' @return item names in pre-test column order
 #' @keywords internal
 validate_paired_item_names <- function(pre_test, post_test) {
+  validate_pairing(pre_test, post_test)
   pre_names <- names(pre_test)
   post_names <- names(post_test)
 

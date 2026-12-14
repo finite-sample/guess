@@ -52,6 +52,14 @@ constrained latent-class model of Cor and Sood (2016) independently for
 each item. This is equivalent to calling [count_item_transitions()] followed
 by [fit_item_lca_counts()].
 }
+\section{Pairing respondents}{
+
+Supply rows in the same order. With automatic row names, pairing is by
+position. To check respondent identity, set row names to respondent IDs on
+both frames. Different row names or order raise \code{guess_pairing_error}.
+Matching row names only verify the supplied labels.
+}
+
 \examples{
 sim <- simulate_lca(n = 500, n_items = 2, seed = 123)
 fit_item_lca(sim$pre, sim$post)
@@ -62,4 +70,7 @@ Model for Measuring Learning. *Political Analysis*, 24(2), 226--242.
 
 Galanos, A., and Ye, Y. (2025). *Rsolnp: General Non-Linear Optimization*.
 R package version 2.0.1.
+}
+\seealso{
+\link{guess_summaries} for sample counts and diagnostic summaries.
 }

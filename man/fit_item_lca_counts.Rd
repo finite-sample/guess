@@ -43,3 +43,6 @@ Model for Measuring Learning. *Political Analysis*, 24(2), 226--242.
 Galanos, A., and Ye, Y. (2025). *Rsolnp: General Non-Linear Optimization*.
 R package version 2.0.1.
 }
+\seealso{
+\link{guess_summaries} for sample counts and diagnostic summaries.
+}

@@ -240,6 +240,8 @@ individual_likelihood_details <- function(fit, pre_test, post_test, policy) {
 #'   row per respondent; rows with no observed item pairs have `NA` mean score
 #'   and perplexity. Aggregate fields are observation-weighted across all
 #'   observed item pairs.
+#' @inheritSection count_item_transitions Pairing respondents
+#' @seealso \link{score_item_lca} for scoring transition counts.
 #' @export
 score_individual_lca <- function(
   fit,
@@ -318,6 +320,8 @@ fold_assignment <- function(n, k, seed = NULL) {
 #'   perplexity are weighted by held-out observed item pairs. No standard error
 #'   is reported because fold scores are dependent training-set refits, not
 #'   independent replicate estimates.
+#' @inheritSection count_item_transitions Pairing respondents
+#' @seealso \link{guess_summaries} for sample counts and diagnostic summaries.
 #' @export
 cv_individual_lca <- function(
   pre_test,
@@ -334,7 +338,9 @@ cv_individual_lca <- function(
   validate_dataframe(pre_test, "pre_test")
   validate_dataframe(post_test, "post_test")
   item_names <- validate_paired_item_names(pre_test, post_test)
-  post_test <- post_test[item_names]
+  # After checking IDs, use the same row-name rules for both resampled frames.
+  pre_test <- as.data.frame(pre_test)
+  post_test <- as.data.frame(post_test)[item_names]
   assert_int(k, lower = 2L)
   if (!is.null(seed)) assert_int(seed)
   if (!is.list(control)) stop("control must be a list.", call. = FALSE)
@@ -402,7 +408,7 @@ cv_individual_lca <- function(
   mean_ll <- if (total_obs > 0L) total_ll / total_obs else NA_real_
   perplexity <- if (!is.na(mean_ll)) exp(-mean_ll) else NA_real_
 
-  new_guess_cv(
+  cv <- new_guess_cv(
     fold_results = fold_results,
     mean_ll = mean_ll,
     total_ll = total_ll,
@@ -413,6 +419,8 @@ cv_individual_lca <- function(
     fold_id = fold_ids,
     call = match.call()
   )
+  cv$coverage <- response_coverage(pre_test, post_test, policy, rowSums(schema_counts))
+  cv
 }
 
 # =============================================================================
@@ -534,6 +542,7 @@ logit_score_from_responses <- function(responses) {
 #' @param na_as classification of NA responses
 #' @param missing_action structural missingness handling
 #' @return numeric vector of learning scores (post - pre)
+#' @inheritSection count_item_transitions Pairing respondents
 #' @export
 #' @examples
 #' sim <- simulate_lca(n = 100, gk = 0.30, seed = 123, return_classes = TRUE)
@@ -580,6 +589,7 @@ cross_sectional_learning <- function(
 #' @param na_as classification of NA responses
 #' @param missing_action structural missingness handling
 #' @return numeric vector of learning scores in [0, 1]
+#' @inheritSection count_item_transitions Pairing respondents
 #' @export
 #' @examples
 #' sim <- simulate_lca(n = 100, gk = 0.30, seed = 123, return_classes = TRUE)

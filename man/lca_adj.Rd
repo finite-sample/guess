@@ -32,6 +32,14 @@ Adjusts observed 1s based on item level parameters of the LCA
   responses as true confessions on ignorance.
 By default, NAs are treated as acknowledgments of ignorance.
 }
+\section{Pairing respondents}{
+
+Supply rows in the same order. With automatic row names, pairing is by
+position. To check respondent identity, set row names to respondent IDs on
+both frames. Different row names or order raise \code{guess_pairing_error}.
+Matching row names only verify the supplied labels.
+}
+
 \examples{
 pre_test <- data.frame(item = c(1, 0, 0, 1, "d", "d", 0, 1, NA))
 post_test <- data.frame(item = c(1, NA, 1, "d", 1, 0, 1, 1, "d"))

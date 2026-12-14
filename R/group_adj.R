@@ -19,6 +19,7 @@
 #'   excludes it and `"error"` rejects it.
 #' @return A list with `adjusted_responses`, containing `pre_test` and `post_test`
 #'   data frames, and `mean_learning`, the item-level mean adjusted change.
+#' @inheritSection count_item_transitions Pairing respondents
 #' @export
 #' @examples
 #' pre_test_var <- data.frame(item = c(1, 0, 0, 1, "d", "d", 0, 1, NA))

@@ -1,5 +1,14 @@
 # guess (development version)
 
+* `summary()` now returns a reusable object for item and person fits,
+  goodness of fit and cross-validation. See `?guess_summaries` for sample
+  counts, missing-response handling and convergence diagnostics. Item and
+  cross-validation summaries previously returned the original object.
+
+* Paired data frames must have matching row names in the same order.
+  Use respondent IDs as row names on both frames to catch misalignment.
+  Automatic row numbers alone cannot identify people.
+
 * `score_individual_lca()` counts every observed item even when a response has
   zero probability under the fitted model. It evaluates each item's response
   probabilities once across respondents.

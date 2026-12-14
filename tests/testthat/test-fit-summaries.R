@@ -128,7 +128,7 @@ test_that("mixed frame types preserve pairing through resampling", {
     expected <- run(sim$pre, sim$post)
     expect_equal(run(tibble::as_tibble(sim$pre), sim$post), expected)
     expect_equal(run(sim$pre, tibble::as_tibble(sim$post)), expected)
-    reversed <- sim$post[nrow(sim$post):1, ]
+    reversed <- sim$post[rev(seq_len(nrow(sim$post))), ]
     expect_error(run(tibble::as_tibble(sim$pre), reversed), class = "guess_pairing_error")
   }
 })

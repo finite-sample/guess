@@ -1,0 +1,55 @@
+name: Check guess 0.9.0 source archive
+on:
+  push:
+    branches: ['checks/guess-0.9.0-b82908b']
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.created && github.run_attempt == 1 && github.repository == 'finite-sample/guess' && github.actor == 'soodoku'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: b82908b6b0dd7e35fa26e2e60d81ef11cb8f04d0
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ runner.os == 'macOS' && 'devel' || 'release' }}
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-tinytex@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::devtools, any::urlchecker
+          needs: check
+      - name: Install HTML Tidy
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y tidy
+      - name: Verify the locally tested source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/finite-sample/guess/git/blobs/0b8dc8f4ecabbf363849053cbac7a3060d0f701d > guess_0.9.0.tar.gz
+          echo '7afb8cad4aeed7cede5887f1e2d76bd95536570aa12f543e627bdbee79a5d6f5  guess_0.9.0.tar.gz' | shasum -a 256 -c -
+      - name: Check the exact archive and incoming feasibility
+        env:
+          R_DEFAULT_INTERNET_TIMEOUT: "600"
+          NOT_CRAN: "false"
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            R CMD check guess_0.9.0.tar.gz
+            grep -Fx 'Status: OK' guess.Rcheck/00check.log
+            exit
+          fi
+          R CMD check --as-cran guess_0.9.0.tar.gz
+          grep -F 'checking CRAN incoming feasibility' guess.Rcheck/00check.log | grep 'OK$'
+          grep -Fx 'Status: OK' guess.Rcheck/00check.log

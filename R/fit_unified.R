@@ -7,10 +7,16 @@
 #'   [score_item_lca()] with independent transition counts or
 #'   [cv_individual_lca()] for held-out evaluation.
 #'
-#' The binary model is saturated: its three free cell probabilities are exactly
-#' accounted for by its three free parameters, so it has zero degrees of freedom
-#' and no p-value. The don't-know model has one remaining over-identifying
-#' restriction and therefore one degree of freedom.
+#' The binary model has three free parameters for three free cell probabilities
+#' and no residual degrees of freedom for a standard Pearson test. Its constraints
+#' can still prevent an exact fit, for example when more people go from correct
+#' to incorrect than the reverse. The don't-know model has one over-identifying
+#' restriction. It compares pre-test accuracy among respondents who answered
+#' incorrectly at post-test with those who said they did not know, excluding
+#' pre-test don't-knows. An item has one degree of freedom only when both
+#' groups are present. Otherwise the statistic and p-value are unavailable.
+#' The chi-squared approximation assumes an interior fit. When a constraint
+#' binds, treat the residuals as descriptive and do not rely on the p-value.
 #'
 #' @param fit A `guess_fit` object returned by [fit_item_lca()] or
 #'   [fit_item_lca_counts()].
@@ -85,7 +91,12 @@ assess_item_lca_fit <- function(
   statistic <- rep(NA_real_, nrow(observed))
   p_value <- rep(NA_real_, nrow(observed))
   n_observations <- rowSums(observed)
-  df <- if (fit$model_type == "dk") 1L else 0L
+  df <- integer(nrow(observed))
+  if (fit$model_type == "dk") {
+    wrong <- observed[, "x00"] + observed[, "x10"]
+    dk <- observed[, "x0d"] + observed[, "x1d"]
+    df[wrong > 0 & dk > 0] <- 1L
+  }
 
   for (item_index in seq_len(nrow(observed))) {
     item_name <- rownames(observed)[item_index]
@@ -108,7 +119,7 @@ assess_item_lca_fit <- function(
     residual_item[!nonzero_expected & observed_item > 0] <- Inf
     residuals[item_index, ] <- residual_item
 
-    if (df > 0L) {
+    if (df[item_index] > 0L) {
       if (any(!nonzero_expected & observed_item > 0)) {
         statistic[item_index] <- Inf
         p_value[item_index] <- 0
@@ -116,7 +127,7 @@ assess_item_lca_fit <- function(
         statistic[item_index] <- sum(residual_item[nonzero_expected]^2)
         p_value[item_index] <- stats::pchisq(
           statistic[item_index],
-          df = df,
+          df = df[item_index],
           lower.tail = FALSE
         )
       }
@@ -127,7 +138,7 @@ assess_item_lca_fit <- function(
     list(
       statistics = data.frame(
         statistic = statistic,
-        df = rep.int(df, nrow(observed)),
+        df = df,
         p_value = p_value,
         n_observations = n_observations,
         row.names = rownames(observed)

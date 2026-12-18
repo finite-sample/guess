@@ -33,11 +33,48 @@ install.packages("guess")
 devtools::install_github("finite-sample/guess")
 ```
 
+## Upgrading from CRAN 0.7.0
+
+| Previous call or result | Use now |
+|---|---|
+| `item_lca_fit()` | `fit_item_lca()` |
+| `person_item_lca_fit()` | `fit_person_lca()` |
+| `transmat()`, `multi_transmat()` | `count_transitions()`, `count_item_transitions()` |
+| `cv_individuals()` | `cv_individual_lca()` |
+| `group_adj(pre, pst, gamma = .25)$learn` | `group_adj(pre, pst, guessing_probability = .25)$mean_learning` |
+
+Supply matching respondent IDs as row names in the same order. Automatic
+row numbers cannot detect a shuffle. See [NEWS](NEWS.md) for changes to
+scores and other arguments.
+
+### Choosing a cross-sectional score
+
+A change from three correct answers to four on a four-question test illustrates
+how the method affects short tests.
+
+```r
+before <- data.frame(a = 1, b = 1, c = 1, d = 0)
+after <- data.frame(a = 1, b = 1, c = 1, d = 1)
+cross_sectional_learning_score(before, after, method = "clip")       # 0.9997
+cross_sectional_learning_score(before, after, method = "empirical")  # 0.7941
+```
+
+The default, `"clip"`, preserves CRAN 0.7.0 scoring by limiting proportions
+to 0.0001 through 0.9999. The empirical method adds half a correct and half
+an incorrect response at each wave. Its effect diminishes as the number of
+questions grows. Both methods give 0.5 for no change. Neither score estimates
+the probability of learning.
+
 ## Data Contract
 
 Pass matching data frames with one row per person and one column per item.
-Pre-test and post-test columns must have the same unique names. Valid response
-codes are:
+Pre-test and post-test columns must have the same unique names. The package
+matches items by name and returns adjustments in pre-test order. For
+`group_adj()` and `stnd_cor()`, use one unnamed probability for all items,
+a vector in pre-test order, or a named vector such as `c(B = .25, A = .5)`
+to specify probabilities in any order.
+
+Valid response codes are:
 
 | Code | Meaning |
 |---|---|
@@ -187,9 +224,11 @@ content can be forgotten.
 
 ## Diagnostics
 
-The binary item model is saturated, so it has no residual degrees of freedom
-for a goodness-of-fit test. The DK model has one over-identifying restriction,
-and `assess_item_lca_fit()` reports its Pearson diagnostic.
+The binary item model has no residual degrees of freedom for the usual
+Pearson test. Its no-forgetting constraint can still prevent an exact fit.
+For DK items, `assess_item_lca_fit()` reports a one-degree-of-freedom
+diagnostic when both comparison groups are observed. The usual p-value
+can be misleading when a fitted class proportion is on the boundary.
 
 ```r
 fit_stats <- assess_item_lca_fit(dk_fit, dk_sim$pre, dk_sim$post)
@@ -232,7 +271,7 @@ vignette("model_validation", package = "guess")
 ## Reference
 
 Cor, K., and G. Sood. 2016. ["Guessing and Forgetting: A Latent Class Model for
-Measuring Learning."](https://gsood.com/research/papers/guess.pdf) *Political
+Measuring Learning."](https://doi.org/10.1093/pan/mpw010) *Political
 Analysis* 24(2): 226-242.
 
 ## License

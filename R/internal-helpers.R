@@ -179,7 +179,8 @@ validate_lca_start <- function(start, parameter_names) {
 make_lca_start <- function(counts, parameter_names) {
   class_names <- parameter_names[parameter_names != "gamma"]
   denominator <- counts[["x00"]] + counts[["x10"]]
-  gamma <- if (denominator > 0) counts[["x10"]] / denominator else 0.5
+  # An initial rate near one can give infinite likelihood evaluations.
+  gamma <- if (counts[["x00"]] > 0) counts[["x10"]] / denominator else 0.5
   tolerance <- sqrt(.Machine$double.eps)
   gamma <- min(max(gamma, tolerance), 1 - tolerance)
 

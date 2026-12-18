@@ -38,7 +38,8 @@ Higher difficulty = harder item (lower gamma). Ignored if NULL.}
 \item{base_rate}{Numeric. Minimum guessing probability (random chance). Used when
 difficulty is specified. Default 0.25 (1/4 for 4-choice items).}
 
-\item{seed}{Optional integer. Random seed for reproducibility.}
+\item{seed}{Optional integer. A supplied seed preserves the caller's random
+state. Without a seed the simulation advances that state.}
 
 \item{return_classes}{Logical. If TRUE, also return true latent class assignments.
 Default FALSE for backward compatibility.}

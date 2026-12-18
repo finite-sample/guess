@@ -14,17 +14,18 @@ lca_adj(
 \arguments{
 \item{pre_test}{Pre-test data frame.}
 
-\item{post_test}{Post-test data frame.}
+\item{post_test}{Post-test data frame with the same item names as `pre_test`,
+in any order. Results follow pre-test order.}
 
 \item{na_as}{Classification of NA responses: `"dk"` (the default) treats
 them as observed don't know responses; `"missing"` treats them as
 structural missingness.}
 
 \item{missing_action}{How to handle structural missingness: `"omit"`
-excludes it and `"error"` rejects it.}
+sets both scores to missing for each incomplete item pair and `"error"` rejects it.}
 }
 \value{
-list of pre and post adjusted responses
+Numeric matrices `pre` and `pst` of adjusted responses in a list.
 }
 \description{
 Adjusts observed 1s based on item level parameters of the LCA

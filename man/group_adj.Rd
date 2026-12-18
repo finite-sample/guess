@@ -17,10 +17,14 @@ group_adj(
 \item{pre_test}{Pre-test data frame. Required. Each vector within the data frame
 should only take values 0, 1, and 'd'.}
 
-\item{post_test}{Post-test data frame. Required. Each vector within the data frame
+\item{post_test}{Post-test data frame with the same item names as `pre_test`,
+in any order. Results follow pre-test order. Each column
 should only take values 0, 1, and 'd'.}
 
-\item{guessing_probability}{Probability of getting the right answer without knowledge.}
+\item{guessing_probability}{Probability of guessing correctly. Supply one
+unnamed value for all items, an unnamed vector in pre-test order, or a
+vector named by item in any order. Zero disables the guessing correction.
+One is undefined and rejected.}
 
 \item{knowledge_given_dont_know}{Numeric probability of hidden knowledge
 conditional on an observed don't-know response. Must be between 0 and 1.
@@ -31,7 +35,7 @@ them as observed don't know responses; `"missing"` treats them as
 structural missingness.}
 
 \item{missing_action}{How to handle structural missingness: `"omit"`
-excludes it and `"error"` rejects it.}
+sets both scores to missing for each incomplete item pair and `"error"` rejects it.}
 }
 \value{
 A list with `adjusted_responses`, containing `pre_test` and `post_test`
@@ -41,6 +45,11 @@ A list with `adjusted_responses`, containing `pre_test` and `post_test`
 Adjusts observed 1s based on propensity to guess (based on
   observed 0s) and an item-level guessing probability.
 You can also put in your best estimate of hidden knowledge behind don't know responses.
+}
+\details{
+These scores are corrections to group totals. When the observed
+  proportion correct falls below chance, a correct answer can receive a
+  negative score. Gains can therefore exceed one in absolute value.
 }
 \section{Pairing respondents}{
 

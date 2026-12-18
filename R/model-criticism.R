@@ -482,13 +482,16 @@ posterior_learned <- function(fit) {
 
 #' Estimate a Cross-Sectional Logit Score
 #'
-#' Computes the empirical logit of each person's proportion correct. The
-#' denominator-aware half-count correction keeps all-observed scores finite.
+#' Converts each person's proportion correct to log odds.
 #' This is a descriptive score, not a fitted item-response model.
 #'
 #' @param responses data.frame of binary responses (0/1)
 #' @param na_as classification of NA responses
 #' @param missing_action structural missingness handling
+#' @param method `"clip"` (default) limits the proportion correct to
+#'   [0.0001, 0.9999] before taking log odds, as in CRAN 0.7.0.
+#'   `"empirical"` adds half a correct and half an incorrect answer,
+#'   using (correct + 0.5) / (observed + 1), as in GitHub 0.8.0.
 #' @return numeric vector of logit scores (length = n individuals)
 #' @export
 #' @examples
@@ -506,8 +509,10 @@ posterior_learned <- function(fit) {
 estimate_logit_score <- function(
   responses,
   na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
+  missing_action = c("omit", "error"),
+  method = c("clip", "empirical")
 ) {
+  method <- match.arg(method)
   assert_data_frame(responses, min.rows = 1L, min.cols = 1L)
 
   policy <- resolve_missing_policy(na_as, missing_action)
@@ -515,10 +520,10 @@ estimate_logit_score <- function(
     lapply(responses, normalize_responses, policy = policy),
     stringsAsFactors = FALSE
   )
-  logit_score_from_responses(responses)
+  logit_score_from_responses(responses, method)
 }
 
-logit_score_from_responses <- function(responses) {
+logit_score_from_responses <- function(responses, method) {
   responses[responses == "d"] <- "0"
   responses <- matrix(
     as.numeric(as.matrix(responses)),
@@ -527,7 +532,11 @@ logit_score_from_responses <- function(responses) {
   )
   n_observed <- rowSums(!is.na(responses))
   n_correct <- rowSums(responses == 1, na.rm = TRUE)
-  p_correct <- (n_correct + 0.5) / (n_observed + 1)
+  p_correct <- if (method == "clip") {
+    pmax(pmin(n_correct / n_observed, 0.9999), 0.0001)
+  } else {
+    (n_correct + 0.5) / (n_observed + 1)
+  }
   p_correct[n_observed == 0L] <- NA_real_
   qlogis(p_correct)
 }
@@ -541,6 +550,7 @@ logit_score_from_responses <- function(responses) {
 #' @param post_test data.frame of post-test responses
 #' @param na_as classification of NA responses
 #' @param missing_action structural missingness handling
+#' @inheritParams estimate_logit_score
 #' @return numeric vector of learning scores (post - pre)
 #' @inheritSection count_item_transitions Pairing respondents
 #' @export
@@ -552,8 +562,10 @@ cross_sectional_learning <- function(
   pre_test,
   post_test,
   na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
+  missing_action = c("omit", "error"),
+  method = c("clip", "empirical")
 ) {
+  method <- match.arg(method)
   validate_dataframe(pre_test, "pre_test")
   validate_dataframe(post_test, "post_test")
   item_names <- validate_paired_item_names(pre_test, post_test)
@@ -572,8 +584,8 @@ cross_sectional_learning <- function(
     }
   }
 
-  score_pre <- logit_score_from_responses(pre_test)
-  score_post <- logit_score_from_responses(post_test)
+  score_pre <- logit_score_from_responses(pre_test, method)
+  score_post <- logit_score_from_responses(post_test, method)
   score_post - score_pre
 }
 
@@ -588,6 +600,7 @@ cross_sectional_learning <- function(
 #' @param scale numeric scaling factor for the score difference (default 1)
 #' @param na_as classification of NA responses
 #' @param missing_action structural missingness handling
+#' @inheritParams estimate_logit_score
 #' @return numeric vector of learning scores in [0, 1]
 #' @inheritSection count_item_transitions Pairing respondents
 #' @export
@@ -600,8 +613,10 @@ cross_sectional_learning_score <- function(
   post_test,
   scale = 1,
   na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
+  missing_action = c("omit", "error"),
+  method = c("clip", "empirical")
 ) {
+  method <- match.arg(method)
   assert_numeric(
     scale,
     len = 1L,
@@ -614,7 +629,7 @@ cross_sectional_learning_score <- function(
   }
   learning <- cross_sectional_learning(
     pre_test, post_test,
-    na_as = na_as, missing_action = missing_action
+    na_as = na_as, missing_action = missing_action, method = method
   )
   plogis(learning * scale)
 }
@@ -629,6 +644,9 @@ cross_sectional_learning_score <- function(
 #' Performs Monte Carlo simulations to assess parameter recovery of the
 #' LCA model. Useful for validating estimator performance.
 #'
+#' @details Each simulation averages the fitted parameter across items before
+#'   computing errors. Bias and RMSE therefore describe the item average.
+#'   Use `n_items = 1` to assess precision for a single item.
 #' @param true_params Named numeric vector of strictly interior true parameters.
 #'   For no-DK model: c(gg=, gk=, kk=, gamma=)
 #'   For DK model: c(gg=, gk=, gd=, kk=, dg=, dk=, dd=, gamma=)

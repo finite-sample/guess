@@ -14,7 +14,7 @@ test_that("group_adj returns expected structure", {
   )
 })
 
-test_that("group_adj learning estimates are bounded", {
+test_that("group_adj recovers plausible gains in a sample above chance", {
   sim <- simulate_lca(n = 200, n_items = 2, seed = 456)
   gamma <- c(0.25, 0.30)
 
@@ -91,7 +91,7 @@ test_that("lca_adj returns expected structure", {
     stringsAsFactors = FALSE
   )
 
-  result <- suppressWarnings(lca_adj(pre_test, post_test))
+  result <- lca_adj(pre_test, post_test)
 
   expect_true(is.list(result))
   expect_true(all(c("pre", "pst") %in% names(result)))
@@ -115,7 +115,7 @@ test_that("lca_adj handles both DK and non-DK data", {
   sim_nodk$pre$item1 <- as.character(sim_nodk$pre$item1)
   sim_nodk$post$item1 <- as.character(sim_nodk$post$item1)
 
-  result_nodk <- suppressWarnings(lca_adj(sim_nodk$pre, sim_nodk$post))
+  result_nodk <- lca_adj(sim_nodk$pre, sim_nodk$post)
   expect_true(is.list(result_nodk))
 })
 

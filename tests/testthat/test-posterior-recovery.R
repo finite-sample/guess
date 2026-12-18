@@ -140,7 +140,7 @@ test_that("estimate_logit_score uses a denominator-aware empirical logit", {
     item2 = c(0, 1, 1, NA)
   )
 
-  score <- estimate_logit_score(responses, na_as = "missing")
+  score <- estimate_logit_score(responses, na_as = "missing", method = "empirical")
   expected <- qlogis(c(0.5 / 3, 2.5 / 3, 1.5 / 3, NA_real_))
 
   expect_equal(unname(score), expected)

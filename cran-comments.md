@@ -39,3 +39,8 @@ that Windows check.
 ## Reverse dependencies
 
 The CRAN package page lists no reverse dependencies.
+
+On macOS R-devel r91109, R-hub could not install qpdf. A separate
+runner passed the package tests, examples and vignette rebuild.
+The PDF manual initially failed to build. With the TeX dependencies
+installed, R CMD Rd2pdf succeeded on the same archive and R revision.

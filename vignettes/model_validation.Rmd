@@ -45,7 +45,9 @@ compare_learning_recovery <- function(n, n_items, gg = 0.35, gk = 0.30,
       {
         fit <- fit_person_lca(sim_data$pre, sim_data$post)
         p_learned_lca <- posterior_learned(fit)
-        p_learned_cs <- cross_sectional_learning_score(sim_data$pre, sim_data$post)
+        p_learned_cs <- cross_sectional_learning_score(
+          sim_data$pre, sim_data$post, method = "empirical"
+        )
 
         results$sim[s] <- s
         results$cor_lca[s] <- cor(p_learned_lca, true_learned, use = "complete.obs")
@@ -651,12 +653,13 @@ cat(sprintf("LCA correlation with true learning: %.3f\n", cor_with_truth))
 
 ### Comparison with a Cross-Sectional Score
 
-The cross-sectional baseline applies a denominator-aware empirical-logit
-transformation to proportion correct at each timepoint and then computes a
-bounded difference score. It is not a fitted IRT model:
+For this comparison we use `method = "empirical"` at both waves. Adding
+half a correct and half an incorrect response keeps log odds finite even
+when someone gets every answer right. The default, `method = "clip"`,
+limits the proportion correct to the range 0.0001 to 0.9999.
 
 ```{r cross_sectional_demo}
-p_learned_cs <- cross_sectional_learning_score(sim$pre, sim$post)
+p_learned_cs <- cross_sectional_learning_score(sim$pre, sim$post, method = "empirical")
 
 cor_cs <- cor(p_learned_cs, as.numeric(sim$learned))
 cat(sprintf("Cross-sectional correlation: %.3f\n", cor_cs))

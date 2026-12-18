@@ -8,7 +8,7 @@ message: 'To cite package "guess" in publications use:'
 type: software
 license: MIT
 title: 'guess: Adjust Estimates of Learning for Guessing'
-version: 0.8.0
+version: 0.9.0
 doi: 10.32614/CRAN.package.guess
 abstract: Provides tools to adjust estimates of learning for guessing-related bias
   in educational and survey research. Implements standard guessing correction methods

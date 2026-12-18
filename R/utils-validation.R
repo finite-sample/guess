@@ -155,6 +155,25 @@ prepare_response_data <- function(pre_test, pst_test, policy) {
   )
 }
 
+# Corrections must count the same respondents at both waves of each item.
+adjustment_pairs <- function(pre, post, policy) {
+  paired <- prepare_response_data(pre, post, policy)
+  incomplete <- is.na(paired$pre) | is.na(paired$post)
+  paired$pre[incomplete] <- NA_character_
+  paired$post[incomplete] <- NA_character_
+  rownames(paired$pre) <- rownames(paired$post) <- rownames(pre)
+  paired
+}
+
+adjusted_scores <- function(responses, correct, dk) {
+  out <- responses
+  for (j in seq_along(responses)) {
+    x <- responses[[j]]
+    out[[j]] <- ifelse(x == "1", correct[j], ifelse(x == "d", dk, 0))
+  }
+  out
+}
+
 align_guessing_probability <- function(probability, items) {
   if (is.null(names(probability)) && length(probability) == 1L) {
     return(rep(probability, length(items)))

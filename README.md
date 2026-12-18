@@ -33,6 +33,38 @@ install.packages("guess")
 devtools::install_github("finite-sample/guess")
 ```
 
+## Upgrading from CRAN 0.7.0
+
+| Previous call or result | Use now |
+|---|---|
+| `item_lca_fit()` | `fit_item_lca()` |
+| `person_item_lca_fit()` | `fit_person_lca()` |
+| `transmat()`, `multi_transmat()` | `count_transitions()`, `count_item_transitions()` |
+| `cv_individuals()` | `cv_individual_lca()` |
+| `group_adj(pre, pst, gamma = .25)$learn` | `group_adj(pre, pst, guessing_probability = .25)$mean_learning` |
+
+Supply matching respondent IDs as row names in the same order. Automatic
+row numbers cannot detect a shuffle. See [NEWS](NEWS.md) for changes to
+scores and other arguments.
+
+### Choosing a cross-sectional score
+
+A change from three correct answers to four on a four-question test illustrates
+how the method affects short tests.
+
+```r
+before <- data.frame(a = 1, b = 1, c = 1, d = 0)
+after <- data.frame(a = 1, b = 1, c = 1, d = 1)
+cross_sectional_learning_score(before, after, method = "clip")       # 0.9997
+cross_sectional_learning_score(before, after, method = "empirical")  # 0.7941
+```
+
+The default, `"clip"`, preserves CRAN 0.7.0 scoring by limiting proportions
+to 0.0001 through 0.9999. The empirical method adds half a correct and half
+an incorrect response at each wave. Its effect diminishes as the number of
+questions grows. Both methods give 0.5 for no change. Neither score estimates
+the probability of learning.
+
 ## Data Contract
 
 Pass matching data frames with one row per person and one column per item.

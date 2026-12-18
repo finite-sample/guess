@@ -1,4 +1,25 @@
-# guess (development version)
+# guess 0.9.0
+
+This update includes the changes in 0.8.0, which was released on GitHub.
+Users upgrading from CRAN 0.7.0 should also read the breaking changes below.
+
+* `estimate_logit_score()`, `cross_sectional_learning()` and
+  `cross_sectional_learning_score()` default to `method = "clip"` as in
+  CRAN 0.7.0. Use `method = "empirical"` to reproduce GitHub 0.8.0 scores.
+  Both methods return `NA` for respondents with no observed answers.
+
+* With `na_as = "missing"`, `lca_adj()` and `group_adj()` now compute each
+  correction using respondents who answered that item at both waves.
+  Previously an unmatched response could change the scores of paired respondents.
+  Both functions preserve respondent IDs. `lca_adj()` returns numeric
+  matrices so that you can subtract the two waves directly.
+* `assess_item_lca_fit()` now checks each item separately before reporting
+  a p-value. Adding a question with don't-know responses could previously
+  produce a spurious test for a binary question.
+* Item fits use response counts to initialize the guessing rate. When
+  nobody answers incorrectly twice, the solver now starts at 0.5 to avoid
+  a convergence failure near 1. Different starting values can produce
+  small numerical changes even when the fitted solution is the same.
 
 * `lca_adj()`, `group_adj()` and `stnd_cor()` now match test columns by
   item name. Reordering post-test columns could change estimated learning.
@@ -54,8 +75,11 @@
 
 ## Bug Fixes
 
-* Cross-sectional learning uses empirical-logit smoothing and returns `NA` for
-  items with no observed responses.
+* Cross-sectional scores use (correct + 0.5) / (observed + 1) instead of
+  clipping proportions at 0.0001 and 0.9999. With three correct responses
+  out of four before and four after, `cross_sectional_learning_score()`
+  changes from 0.9997 to 0.7941. Respondents with no observed answers get
+  `NA`.
 
 * Bootstrap and cross-validation computations retain one inferred response
   schema across resamples and folds.

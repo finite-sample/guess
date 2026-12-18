@@ -47,7 +47,10 @@ Computes per-item Pearson diagnostics between paired observed
 The binary model is saturated: its three free cell probabilities are exactly
 accounted for by its three free parameters, so it has zero degrees of freedom
 and no p-value. The don't-know model has one remaining over-identifying
-restriction and therefore one degree of freedom.
+restriction. It compares pre-test accuracy among respondents who answered
+incorrectly at post-test with those who said they did not know, excluding
+pre-test don't-knows. An item has one degree of freedom only when both
+groups are present. Otherwise the statistic and p-value are unavailable.
 }
 \section{Pairing respondents}{
 

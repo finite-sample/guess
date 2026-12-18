@@ -155,7 +155,9 @@ Account for propensity to guess and item level attribute that a guess would be l
 pre_test_var <- data.frame(
   item = c(1, 0, 1, 1, 0, "d", "d", 0, 1, NA, 0, 1, 1, 1, 1, 0, 0, "d", 0, 0)
 )
-pst_test_var <- data.frame(item = c(1, 0, NA, 1, "d", 1, 0, 1, 1, "d", 1, 1, 1, 0, 1, 1, 0, 1, 1, 0))
+pst_test_var <- data.frame(
+  item = c(1, 0, NA, 1, "d", 1, 0, 1, 1, "d", 1, 1, 1, 0, 1, 1, 0, 1, 1, 0)
+)
 grp <- c(rep(1, 10), rep(0, 10))
 
 group_adj(

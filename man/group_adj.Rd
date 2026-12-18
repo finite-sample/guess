@@ -34,7 +34,7 @@ them as observed don't know responses; `"missing"` treats them as
 structural missingness.}
 
 \item{missing_action}{How to handle structural missingness: `"omit"`
-excludes it and `"error"` rejects it.}
+sets both scores to missing for each incomplete item pair and `"error"` rejects it.}
 }
 \value{
 A list with `adjusted_responses`, containing `pre_test` and `post_test`

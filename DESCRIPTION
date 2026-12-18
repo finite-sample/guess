@@ -22,7 +22,7 @@ Imports:
     rlang,
     stats,
     checkmate,
-    withr (>= 3.0.0)
+    withr (>= 3.0.3)
 License: MIT + file LICENSE
 VignetteBuilder: knitr
 Suggests:

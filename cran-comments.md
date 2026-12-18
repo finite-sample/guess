@@ -1,82 +1,41 @@
-## Submission (v0.7.0)
+## Update from guess 0.7.0 to 0.9.0
 
-This release corrects two estimation bugs, both of which biased results in the
-direction the package exists to remove, and renames the model entry points so
-each states its level and estimand. It supersedes 0.4.0, 0.5.x and 0.6.0, which
-were developed but never submitted; the version on CRAN is 0.3.0, so this
-submission spans several NEWS entries.
+This submission includes the changes in 0.8.0, released on GitHub.
+NEWS.md lists breaking changes. The README maps the main functions
+to their replacements. The default cross-sectional score retains the
+0.7.0 clipping rule. Users can request the 0.8.0 empirical logit.
 
-The don't-know latent class model implemented a different set of cell
-probabilities from the model in the paper the package cites (Cor and Sood,
-equation 2). Two latent classes that the paper's identifying assumption sets to
-zero were retained, the two it retains were dropped, and the survivors were
-reused in the wrong cells. The consequences were that the cell probabilities
-summed to between 1.02 and 2.29 rather than 1, and that the parameters were not
-identified. The corrected model sums to 1 and recovers every parameter from
-exact model-implied counts to within 6e-05; the previous code was off by up to
-0.041 at any sample size.
+Adjustments now pair test columns by item name. With structural missingness,
+each item's correction uses only respondents observed at both waves.
+In a synthetic population with 23% learning, adding 200 unmatched responses
+to 1,600 pairs previously changed the group estimate to 24.98% and the
+latent class estimate to 19.12%. The corrected estimates stay at 23.00%
+and 22.99%. The package also checks whether each item supports a
+goodness-of-fit test.
 
-Separately, `stnd_cor()` divided by `nrow()` while its numerators used
-`na.rm = TRUE`, so items with missing data were shrunk toward zero in
-proportion to their missingness -- a 40% missing rate understated learning by
-41%.
+## Check results
 
-Full detail is in NEWS.md and in
-https://github.com/finite-sample/guess/issues/1.
+The following checks returned 0 errors, 0 warnings and 0 notes.
 
-## Breaking changes
+* Local macOS R 4.6.0, R CMD check with PDF manual and rebuilt vignettes.
+* GitHub Actions, Ubuntu R oldrel-1, release and devel, Windows and
+  macOS R release.
+* R-hub, Linux and Windows R-devel.
+* Ubuntu, devtools::check(remote = TRUE, manual = TRUE), including
+  CRAN incoming feasibility.
 
-The model entry points are renamed so each states what it fits. `lca_fit()`
-becomes `item_lca_fit()` for independent item-wise fits, and
-`person_item_lca_fit()` jointly estimates one shared latent trajectory per
-person; `posterior_class_probs()` and `posterior_learned()` now read from that
-explicit fit rather than silently fitting a different model from an item-wise
-result. `lca_irt()` becomes `lca_difficulty()`, `estimate_ability()` becomes
-`estimate_logit_score()` (its unsupported hand-built "rasch" branch is removed),
-and `cross_sectional_irt()` becomes `cross_sectional_learning_score()` -- none
-of the three was an IRT model, and the last is a descriptive bounded score
-rather than a calibrated probability.
+The full statistical suite locally and on GitHub Actions passed all 4,249 expectations
+with NOT_CRAN=true. The standard check skips 16 simulation tests to
+limit runtime.
 
-Missing-response handling is now explicit: every function taking raw responses
-accepts `na_as = c("dk", "missing")`, and `missing_action` selects whether
-structural missingness is omitted or rejected.
+Win-builder R-devel (Windows Server 2022, r91109) reported 0 errors,
+0 warnings and one NOTE on the prior build. The server could not connect
+to two PDF links. We replaced them with the published DOI and verified
+the links in the rebuilt documentation. We also raised the minimum withr
+version to 3.0.3 for seed restoration and corrected how a vignette handles
+failed simulations. The package functions and tests are unchanged since
+that Windows check.
 
-Users of the don't-know model must update parameter names. `kg` (know to guess)
-and `kd` (know to don't know) are removed, since the model's identifying
-assumption sets both to zero; `dg` (don't know to guess) and `dk` (don't know to
-know) take their place. The parameter order is now
-`gg, gk, gd, kk, dg, dk, dd, gamma`, and the learning estimate is `gk + dk`.
+## Reverse dependencies
 
-`simulate_lca_dk()` takes `dg` and `dk` in place of `kg` and `kd`.
-
-`fit_model()` now returns `NA` for data without don't-know responses. That model
-has three free parameters against three free cell probabilities, so it is
-saturated and no goodness-of-fit test is possible; it previously reported a
-p-value computed on degrees of freedom that counted none of the parameters
-estimated from the same data.
-
-There are no reverse dependencies on CRAN.
-
-## Test environments
-
-* local macOS (Darwin 25.5.0), R 4.6.0
-* GitHub Actions (ubuntu-latest): R-devel, R-release, R-oldrel-1
-* GitHub Actions (windows-latest): R-release
-* GitHub Actions (macOS-latest): R-release
-
-## R CMD check results
-
-0 errors | 0 warnings | 1 note
-
-The note is local only: "Skipping checking math rendering: package 'V8'
-unavailable". It reflects V8 not being installed on the machine that ran the
-check, not anything in the package.
-
-All five GitHub Actions configurations pass.
-
-## Testing
-
-3981 tests pass, including `tests/testthat/test-dk-model-spec.R` that pins
-the corrected model: the cell probabilities sum to 1, the structural zeros hold,
-the closed-form inversion recovers every parameter, the over-identifying
-restriction holds, and the estimator recovers the truth from exact counts.
+The CRAN package page lists no reverse dependencies.

@@ -27,10 +27,10 @@ compare_learning_recovery <- function(n, n_items, gg = 0.35, gk = 0.30,
   if (!is.null(seed)) set.seed(seed)
 
   results <- data.frame(
-    sim = integer(n_sims),
-    cor_lca = numeric(n_sims),
-    cor_cs = numeric(n_sims),
-    lca_advantage = numeric(n_sims),
+    sim = seq_len(n_sims),
+    cor_lca = rep(NA_real_, n_sims),
+    cor_cs = rep(NA_real_, n_sims),
+    lca_advantage = rep(NA_real_, n_sims),
     stringsAsFactors = FALSE
   )
 
@@ -49,17 +49,11 @@ compare_learning_recovery <- function(n, n_items, gg = 0.35, gk = 0.30,
           sim_data$pre, sim_data$post, method = "empirical"
         )
 
-        results$sim[s] <- s
-        results$cor_lca[s] <- cor(p_learned_lca, true_learned, use = "complete.obs")
-        results$cor_cs[s] <- cor(p_learned_cs, true_learned, use = "complete.obs")
-        results$lca_advantage[s] <- results$cor_lca[s] - results$cor_cs[s]
+        lca <- cor(p_learned_lca, true_learned, use = "complete.obs")
+        cs <- cor(p_learned_cs, true_learned, use = "complete.obs")
+        results[s, 2:4] <- c(lca, cs, lca - cs)
       },
-      error = function(e) {
-        results$sim[s] <- s
-        results$cor_lca[s] <- NA_real_
-        results$cor_cs[s] <- NA_real_
-        results$lca_advantage[s] <- NA_real_
-      }
+      error = function(e) NULL
     )
   }
   results

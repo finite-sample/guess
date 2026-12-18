@@ -21,7 +21,8 @@ Imports:
     Rsolnp (>= 2.0.1),
     rlang,
     stats,
-    checkmate
+    checkmate,
+    withr (>= 3.0.0)
 License: MIT + file LICENSE
 VignetteBuilder: knitr
 Suggests:

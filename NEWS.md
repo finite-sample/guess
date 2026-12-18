@@ -21,6 +21,12 @@ Users upgrading from CRAN 0.7.0 should also read the breaking changes below.
   a convergence failure near 1. Different starting values can produce
   small numerical changes even when the fitted solution is the same.
 
+* The simulators preserve the caller's random state when given a seed and
+  reject missing guessing rates. `group_adj()` rejects a guessing rate of one.
+  `stnd_cor()` checks the number of output labels.
+* `lca_se()` labels columns by item. The last column of each learning
+  matrix, `aggregate`, pools transition counts across items.
+
 * `lca_adj()`, `group_adj()` and `stnd_cor()` now match test columns by
   item name. Reordering post-test columns could change estimated learning.
   Both corrections that take guessing probabilities now align named values

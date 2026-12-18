@@ -52,6 +52,9 @@ stnd_cor <- function(pre_test = NULL, post_test = NULL, guessing_probability = N
     guessing_probability, names(pre_test)
   )
   validate_guessing_probability(guessing_probability, length(pre_test))
+  if (!is.null(item_names) && length(item_names) != length(pre_test)) {
+    stop("item_names must contain one label per item.")
+  }
   policy <- resolve_missing_policy(na_as, missing_action)
   response_data <- prepare_response_data(pre_test, post_test, policy)
   pre_test <- response_data$pre

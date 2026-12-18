@@ -224,9 +224,11 @@ content can be forgotten.
 
 ## Diagnostics
 
-The binary item model is saturated, so it has no residual degrees of freedom
-for a goodness-of-fit test. The DK model has one over-identifying restriction,
-and `assess_item_lca_fit()` reports its Pearson diagnostic.
+The binary item model has no residual degrees of freedom for the usual
+Pearson test. Its no-forgetting constraint can still prevent an exact fit.
+For DK items, `assess_item_lca_fit()` reports a one-degree-of-freedom
+diagnostic when both comparison groups are observed. The usual p-value
+can be misleading when a fitted class proportion is on the boundary.
 
 ```r
 fit_stats <- assess_item_lca_fit(dk_fit, dk_sim$pre, dk_sim$post)

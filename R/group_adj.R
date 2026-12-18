@@ -11,7 +11,11 @@
 #'   should only take values 0, 1, and 'd'.
 #' @param guessing_probability Probability of guessing correctly. Supply one
 #'   unnamed value for all items, an unnamed vector in pre-test order, or a
-#'   vector named by item in any order.
+#'   vector named by item in any order. Zero disables the guessing correction.
+#'   One is undefined and rejected.
+#' @details These scores are corrections to group totals. When the observed
+#'   proportion correct falls below chance, a correct answer can receive a
+#'   negative score. Gains can therefore exceed one in absolute value.
 #' @param knowledge_given_dont_know Numeric probability of hidden knowledge
 #'   conditional on an observed don't-know response. Must be between 0 and 1.
 #'   Defaults to 0.03.

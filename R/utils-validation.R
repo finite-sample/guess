@@ -21,10 +21,10 @@ validate_dataframe <- function(x, arg_name) {
 #' @return TRUE if valid, throws error otherwise
 validate_compatible_dataframes <- function(pre_test, pst_test) {
   if (length(pre_test) != length(pst_test)) {
-    stop("Lengths of pre_test and pst_test must be the same.")
+    stop("Lengths of pre_test and post_test must be the same.")
   }
   if (nrow(pre_test) != nrow(pst_test)) {
-    stop("Number of rows in pre_test and pst_test must be the same.")
+    stop("Number of rows in pre_test and post_test must be the same.")
   }
   validate_pairing(pre_test, pst_test)
   TRUE
@@ -200,8 +200,11 @@ validate_gamma <- function(gamma) {
     finite = TRUE,
     any.missing = FALSE,
     null.ok = FALSE,
-    .var.name = "gamma"
+    .var.name = "guessing_probability"
   )
+  if (any(gamma == 1)) {
+    stop("guessing_probability must be less than one.")
+  }
   TRUE
 }
 
@@ -468,19 +471,5 @@ with_preserved_seed <- function(seed, expr) {
     return(force(expr))
   }
   assert_int(seed, .var.name = "seed")
-  rng_name <- ".Random.seed"
-  had_seed <- exists(rng_name, envir = .GlobalEnv, inherits = FALSE)
-  if (had_seed) {
-    old_seed <- get(rng_name, envir = .GlobalEnv, inherits = FALSE)
-  }
-  on.exit(
-    if (had_seed) {
-      assign(rng_name, old_seed, envir = .GlobalEnv)
-    } else if (exists(rng_name, envir = .GlobalEnv, inherits = FALSE)) {
-      rm(list = rng_name, envir = .GlobalEnv)
-    },
-    add = TRUE
-  )
-  set.seed(seed)
-  force(expr)
+  withr::with_seed(seed, expr)
 }

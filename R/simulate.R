@@ -22,7 +22,8 @@
 #'   Higher difficulty = harder item (lower gamma). Ignored if NULL.
 #' @param base_rate Numeric. Minimum guessing probability (random chance). Used when
 #'   difficulty is specified. Default 0.25 (1/4 for 4-choice items).
-#' @param seed Optional integer. Random seed for reproducibility.
+#' @param seed Optional integer. A supplied seed preserves the caller's random
+#'   state. Without a seed the simulation advances that state.
 #' @param return_classes Logical. If TRUE, also return true latent class assignments.
 #'   Default FALSE for backward compatibility.
 #'
@@ -72,10 +73,10 @@ simulate_lca <- function(n, n_items = 1, gg = 0.35, gk = 0.30, kk = 0.35,
                          seed = NULL, return_classes = FALSE) {
   assert_int(n, lower = 1L)
   assert_int(n_items, lower = 1L)
-  assert_numeric(gg, lower = 0, upper = 1, len = 1L)
-  assert_numeric(gk, lower = 0, upper = 1, len = 1L)
-  assert_numeric(kk, lower = 0, upper = 1, len = 1L)
-  assert_numeric(base_rate, lower = 0, upper = 1, len = 1L)
+  assert_numeric(gg, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
+  assert_numeric(gk, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
+  assert_numeric(kk, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
+  assert_numeric(base_rate, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
   assert_flag(return_classes)
 
   if (!is.null(difficulty)) {
@@ -85,10 +86,10 @@ simulate_lca <- function(n, n_items = 1, gg = 0.35, gk = 0.30, kk = 0.35,
     }
     gamma_vec <- base_rate + (1 - base_rate) * plogis(-difficulty)
   } else if (length(gamma) == 1L) {
-    assert_numeric(gamma, lower = 0, upper = 1, len = 1L)
+    assert_numeric(gamma, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
     gamma_vec <- rep(gamma, n_items)
   } else {
-    assert_numeric(gamma, lower = 0, upper = 1)
+    assert_numeric(gamma, lower = 0, upper = 1, any.missing = FALSE)
     if (length(gamma) != n_items) {
       stop("gamma must be scalar or have length n_items (", n_items, ")")
     }
@@ -103,7 +104,10 @@ simulate_lca <- function(n, n_items = 1, gg = 0.35, gk = 0.30, kk = 0.35,
     warning("Parameters normalized to sum to 1")
   }
 
-  if (!is.null(seed)) set.seed(seed)
+  if (!is.null(seed)) {
+    assert_int(seed)
+    withr::local_seed(seed)
+  }
 
   classes <- sample(1:3, n, replace = TRUE, prob = c(gg, gk, kk))
 
@@ -170,7 +174,8 @@ simulate_lca <- function(n, n_items = 1, gg = 0.35, gk = 0.30, kk = 0.35,
 #'   Higher difficulty = harder item (lower gamma). Ignored if NULL.
 #' @param base_rate Numeric. Minimum guessing probability (random chance). Used when
 #'   difficulty is specified. Default 0.25 (1/4 for 4-choice items).
-#' @param seed Optional integer. Random seed for reproducibility.
+#' @param seed Optional integer. A supplied seed preserves the caller's random
+#'   state. Without a seed the simulation advances that state.
 #'
 #' @return List with two data frames:
 #'   \item{pre}{Pre-test responses (character: "0", "1", or "d")}
@@ -215,14 +220,14 @@ simulate_lca_dk <- function(n, n_items = 1,
                             base_rate = 0.25, seed = NULL) {
   assert_int(n, lower = 1L)
   assert_int(n_items, lower = 1L)
-  assert_numeric(gg, lower = 0, upper = 1, len = 1L)
-  assert_numeric(gk, lower = 0, upper = 1, len = 1L)
-  assert_numeric(gd, lower = 0, upper = 1, len = 1L)
-  assert_numeric(kk, lower = 0, upper = 1, len = 1L)
-  assert_numeric(dg, lower = 0, upper = 1, len = 1L)
-  assert_numeric(dk, lower = 0, upper = 1, len = 1L)
-  assert_numeric(dd, lower = 0, upper = 1, len = 1L)
-  assert_numeric(base_rate, lower = 0, upper = 1, len = 1L)
+  assert_numeric(gg, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
+  assert_numeric(gk, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
+  assert_numeric(gd, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
+  assert_numeric(kk, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
+  assert_numeric(dg, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
+  assert_numeric(dk, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
+  assert_numeric(dd, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
+  assert_numeric(base_rate, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
 
   if (!is.null(difficulty)) {
     assert_numeric(difficulty, any.missing = FALSE)
@@ -231,10 +236,10 @@ simulate_lca_dk <- function(n, n_items = 1,
     }
     gamma_vec <- base_rate + (1 - base_rate) * plogis(-difficulty)
   } else if (length(gamma) == 1L) {
-    assert_numeric(gamma, lower = 0, upper = 1, len = 1L)
+    assert_numeric(gamma, lower = 0, upper = 1, len = 1L, any.missing = FALSE)
     gamma_vec <- rep(gamma, n_items)
   } else {
-    assert_numeric(gamma, lower = 0, upper = 1)
+    assert_numeric(gamma, lower = 0, upper = 1, any.missing = FALSE)
     if (length(gamma) != n_items) {
       stop("gamma must be scalar or have length n_items (", n_items, ")")
     }
@@ -248,7 +253,10 @@ simulate_lca_dk <- function(n, n_items = 1,
     warning("Parameters normalized to sum to 1")
   }
 
-  if (!is.null(seed)) set.seed(seed)
+  if (!is.null(seed)) {
+    assert_int(seed)
+    withr::local_seed(seed)
+  }
 
   classes <- sample(1:7, n, replace = TRUE, prob = lambdas)
 

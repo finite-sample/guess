@@ -1,0 +1,67 @@
+name: Submit guess 0.9.0 to CRAN once
+on:
+  push:
+    branches: ['submit/guess-0.9.0-b82908b']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    if: github.event.created && github.run_attempt == 1 && github.repository == 'finite-sample/guess' && github.actor == 'soodoku'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: b82908b6b0dd7e35fa26e2e60d81ef11cb8f04d0
+          persist-credentials: false
+      - name: Require completed package tests, incoming checks and macOS R-devel manual
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "b82908b6b0dd7e35fa26e2e60d81ef11cb8f04d0"
+          for job in 154911656800 154911658546 154911658860 154911658889 154911658913 154911658916 154911753135 154911753145 154912724328 154993098916; do
+            test "$(gh api "repos/finite-sample/guess/actions/jobs/$job" --jq .conclusion)" = success
+          done
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-tinytex@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::devtools, any::urlchecker
+          needs: check
+      - name: Install HTML Tidy
+        run: sudo apt-get update -qq && sudo apt-get install -y tidy
+      - name: Verify the locally tested source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/finite-sample/guess/git/blobs/0b8dc8f4ecabbf363849053cbac7a3060d0f701d > guess_0.9.0.tar.gz
+          echo '7afb8cad4aeed7cede5887f1e2d76bd95536570aa12f543e627bdbee79a5d6f5  guess_0.9.0.tar.gz' | sha256sum -c -
+      - name: Check the exact archive and incoming feasibility
+        env:
+          R_DEFAULT_INTERNET_TIMEOUT: "600"
+          NOT_CRAN: "false"
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          R CMD check --as-cran guess_0.9.0.tar.gz
+          grep -F 'checking CRAN incoming feasibility' guess.Rcheck/00check.log | grep 'OK$'
+          grep -Fx 'Status: OK' guess.Rcheck/00check.log
+      - name: Upload once using the devtools CRAN submission form
+        shell: Rscript {0}
+        run: |
+          archive <- file.path(Sys.getenv("RUNNER_TEMP"), "guess_0.9.0.tar.gz")
+          stopifnot(as.character(openssl::sha256(readBin(archive, "raw", file.size(archive)))) == "7afb8cad4aeed7cede5887f1e2d76bd95536570aa12f543e627bdbee79a5d6f5",
+                    read.dcf("DESCRIPTION")[1, "Version"] == "0.9.0",
+                    file.exists("cran-comments.md"))
+          note <- c("", "On macOS R-devel r91109, R-hub could not install qpdf. A separate",
+                    "runner passed the package tests, examples and vignette rebuild.",
+                    "The PDF manual initially failed to build. With the TeX dependencies",
+                    "installed, R CMD Rd2pdf succeeded on the same archive and R revision.")
+          write(note, file = "cran-comments.md", append = TRUE)
+          stopifnot(identical(devtools:::maintainer(".")$email, "gsood07@gmail.com"))
+          devtools:::upload_cran(".", archive)

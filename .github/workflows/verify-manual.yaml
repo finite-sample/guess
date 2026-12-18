@@ -1,0 +1,47 @@
+name: Check guess 0.9.0 source archive
+on:
+  push:
+    branches: ['checks/guess-manual-b82908b']
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.created && github.run_attempt == 1 && github.repository == 'finite-sample/guess' && github.actor == 'soodoku'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: b82908b6b0dd7e35fa26e2e60d81ef11cb8f04d0
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ runner.os == 'macOS' && 'devel' || 'release' }}
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-tinytex@v2
+      - name: Verify the locally tested source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/finite-sample/guess/git/blobs/0b8dc8f4ecabbf363849053cbac7a3060d0f701d > guess_0.9.0.tar.gz
+          echo '7afb8cad4aeed7cede5887f1e2d76bd95536570aa12f543e627bdbee79a5d6f5  guess_0.9.0.tar.gz' | shasum -a 256 -c -
+      - name: Build the manual on R-devel with TeX diagnostics
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          tar -xzf guess_0.9.0.tar.gz
+          R --version
+          which pdflatex
+          tlmgr install inconsolata helvetic courier times symbol zapfding newtx tex-gyre ec cm-super makeindex || true
+          if ! R CMD Rd2pdf --no-clean --no-preview --output=manual.pdf guess ; then
+            find . -name 'Rd2*.log' -exec tail -100 {} \;
+            exit 1
+          fi
+          test -s manual.pdf
+          ls -lh manual.pdf

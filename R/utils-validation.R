@@ -139,6 +139,7 @@ normalize_responses <- function(x, policy) {
 #' @return list containing normalized pre-test and post-test data
 #' @keywords internal
 prepare_response_data <- function(pre_test, pst_test, policy) {
+  items <- validate_paired_item_names(pre_test, pst_test)
   normalize_frame <- function(x) {
     out <- as.data.frame(
       lapply(x, normalize_responses, policy = policy),
@@ -150,8 +151,24 @@ prepare_response_data <- function(pre_test, pst_test, policy) {
 
   list(
     pre = normalize_frame(pre_test),
-    post = normalize_frame(pst_test)
+    post = normalize_frame(pst_test)[items]
   )
+}
+
+align_guessing_probability <- function(probability, items) {
+  if (is.null(names(probability)) && length(probability) == 1L) {
+    return(rep(probability, length(items)))
+  }
+  if (length(probability) != length(items)) {
+    stop("guessing_probability must have length one or one entry per item.")
+  }
+  if (is.null(names(probability))) {
+    return(probability)
+  }
+  if (anyDuplicated(names(probability)) || !setequal(names(probability), items)) {
+    stop("guessing_probability names must match the item names exactly once.")
+  }
+  unname(probability[items])
 }
 
 #' Validate gamma parameter

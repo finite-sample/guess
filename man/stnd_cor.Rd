@@ -16,9 +16,12 @@ stnd_cor(
 \arguments{
 \item{pre_test}{Required. data.frame carrying responses to pre-test questions.}
 
-\item{post_test}{Required. data.frame carrying responses to post-test questions.}
+\item{post_test}{Post-test data frame with the same item names as `pre_test`,
+in any order. Results follow pre-test order.}
 
-\item{guessing_probability}{Required. A vector. Each entry is 1/(number of options)}
+\item{guessing_probability}{Probability of guessing correctly. Supply one
+unnamed value for all items, an unnamed vector in pre-test order, or a
+vector named by item in any order.}
 
 \item{item_names}{Optional. A vector carrying item names.}
 
@@ -38,7 +41,7 @@ Estimate of learning adjusted with standard correction for guessing.
 Correction is based on number of options per question.
 The function takes separate pre-test and post-test dataframes. Why do we
 need dataframes? To accommodate multiple items. The items can carry NA
-(missing). Items must be in the same order in each dataframe. Assumes that
+(missing). Items are matched by name. Assumes that
 respondents are posed same questions twice.
 The function also takes a \code{guessing_probability} vector --- the chance of getting a
 correct answer if guessing randomly. Each entry is 1/(number of options).

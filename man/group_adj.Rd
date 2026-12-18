@@ -17,10 +17,13 @@ group_adj(
 \item{pre_test}{Pre-test data frame. Required. Each vector within the data frame
 should only take values 0, 1, and 'd'.}
 
-\item{post_test}{Post-test data frame. Required. Each vector within the data frame
+\item{post_test}{Post-test data frame with the same item names as `pre_test`,
+in any order. Results follow pre-test order. Each column
 should only take values 0, 1, and 'd'.}
 
-\item{guessing_probability}{Probability of getting the right answer without knowledge.}
+\item{guessing_probability}{Probability of guessing correctly. Supply one
+unnamed value for all items, an unnamed vector in pre-test order, or a
+vector named by item in any order.}
 
 \item{knowledge_given_dont_know}{Numeric probability of hidden knowledge
 conditional on an observed don't-know response. Must be between 0 and 1.

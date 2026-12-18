@@ -14,7 +14,8 @@ lca_adj(
 \arguments{
 \item{pre_test}{Pre-test data frame.}
 
-\item{post_test}{Post-test data frame.}
+\item{post_test}{Post-test data frame with the same item names as `pre_test`,
+in any order. Results follow pre-test order.}
 
 \item{na_as}{Classification of NA responses: `"dk"` (the default) treats
 them as observed don't know responses; `"missing"` treats them as

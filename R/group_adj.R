@@ -6,9 +6,12 @@
 #'
 #' @param pre_test Pre-test data frame. Required. Each vector within the data frame
 #'   should only take values 0, 1, and 'd'.
-#' @param post_test Post-test data frame. Required. Each vector within the data frame
+#' @param post_test Post-test data frame with the same item names as `pre_test`,
+#'   in any order. Results follow pre-test order. Each column
 #'   should only take values 0, 1, and 'd'.
-#' @param guessing_probability Probability of getting the right answer without knowledge.
+#' @param guessing_probability Probability of guessing correctly. Supply one
+#'   unnamed value for all items, an unnamed vector in pre-test order, or a
+#'   vector named by item in any order.
 #' @param knowledge_given_dont_know Numeric probability of hidden knowledge
 #'   conditional on an observed don't-know response. Must be between 0 and 1.
 #'   Defaults to 0.03.
@@ -38,6 +41,9 @@ group_adj <- function(
   validate_dataframe(pre_test, "pre_test")
   validate_dataframe(post_test, "post_test")
   validate_compatible_dataframes(pre_test, post_test)
+  guessing_probability <- align_guessing_probability(
+    guessing_probability, names(pre_test)
+  )
   validate_gamma(guessing_probability)
   validate_dk(knowledge_given_dont_know)
   policy <- resolve_missing_policy(na_as, missing_action)

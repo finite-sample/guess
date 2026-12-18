@@ -1,5 +1,10 @@
 # guess (development version)
 
+* `lca_adj()`, `group_adj()` and `stnd_cor()` now match test columns by
+  item name. Reordering post-test columns could change estimated learning.
+  Both corrections that take guessing probabilities now align named values
+  by item and accept one unnamed probability for all items.
+
 * `summary()` now returns a reusable object for item and person fits,
   goodness of fit and cross-validation. See `?guess_summaries` for sample
   counts, missing-response handling and convergence diagnostics. Item and

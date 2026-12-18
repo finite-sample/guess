@@ -4,7 +4,7 @@
 #' Correction is based on number of options per question.
 #' The function takes separate pre-test and post-test dataframes. Why do we
 #' need dataframes? To accommodate multiple items. The items can carry NA
-#' (missing). Items must be in the same order in each dataframe. Assumes that
+#' (missing). Items are matched by name. Assumes that
 #' respondents are posed same questions twice.
 #' The function also takes a \code{guessing_probability} vector --- the chance of getting a
 #' correct answer if guessing randomly. Each entry is 1/(number of options).
@@ -14,8 +14,11 @@
 #' separately via \code{item_names}.
 #'
 #' @param pre_test Required. data.frame carrying responses to pre-test questions.
-#' @param post_test Required. data.frame carrying responses to post-test questions.
-#' @param guessing_probability Required. A vector. Each entry is 1/(number of options)
+#' @param post_test Post-test data frame with the same item names as `pre_test`,
+#'   in any order. Results follow pre-test order.
+#' @param guessing_probability Probability of guessing correctly. Supply one
+#'   unnamed value for all items, an unnamed vector in pre-test order, or a
+#'   vector named by item in any order.
 #' @param item_names Optional. A vector carrying item names.
 #' @param na_as Classification of NA responses: `"dk"` (the default) treats
 #'   them as observed don't know responses; `"missing"` treats them as
@@ -45,6 +48,9 @@ stnd_cor <- function(pre_test = NULL, post_test = NULL, guessing_probability = N
   validate_dataframe(pre_test, "pre_test")
   validate_dataframe(post_test, "post_test")
   validate_compatible_dataframes(pre_test, post_test)
+  guessing_probability <- align_guessing_probability(
+    guessing_probability, names(pre_test)
+  )
   validate_guessing_probability(guessing_probability, length(pre_test))
   policy <- resolve_missing_policy(na_as, missing_action)
   response_data <- prepare_response_data(pre_test, post_test, policy)

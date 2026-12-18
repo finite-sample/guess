@@ -36,8 +36,13 @@ devtools::install_github("finite-sample/guess")
 ## Data Contract
 
 Pass matching data frames with one row per person and one column per item.
-Pre-test and post-test columns must have the same unique names. Valid response
-codes are:
+Pre-test and post-test columns must have the same unique names. The package
+matches items by name and returns adjustments in pre-test order. For
+`group_adj()` and `stnd_cor()`, use one unnamed probability for all items,
+a vector in pre-test order, or a named vector such as `c(B = .25, A = .5)`
+to specify probabilities in any order.
+
+Valid response codes are:
 
 | Code | Meaning |
 |---|---|

@@ -5,7 +5,8 @@
 #'   responses as true confessions on ignorance.
 #' By default, NAs are treated as acknowledgments of ignorance.
 #' @param pre_test Pre-test data frame.
-#' @param post_test Post-test data frame.
+#' @param post_test Post-test data frame with the same item names as `pre_test`,
+#'   in any order. Results follow pre-test order.
 #' @param na_as Classification of NA responses: `"dk"` (the default) treats
 #'   them as observed don't know responses; `"missing"` treats them as
 #'   structural missingness.

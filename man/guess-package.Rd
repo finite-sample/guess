@@ -6,7 +6,7 @@
 \alias{guess}
 \title{\pkg{guess} adjust estimates of learning for guessing related bias.}
 \description{
-It implements the method discussed in \url{https://gsood.com/research/papers/guess.pdf}
+It implements the method discussed in \doi{10.1093/pan/mpw010}.
 }
 \seealso{
 Useful links:

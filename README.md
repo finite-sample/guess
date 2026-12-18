@@ -271,7 +271,7 @@ vignette("model_validation", package = "guess")
 ## Reference
 
 Cor, K., and G. Sood. 2016. ["Guessing and Forgetting: A Latent Class Model for
-Measuring Learning."](https://gsood.com/research/papers/guess.pdf) *Political
+Measuring Learning."](https://doi.org/10.1093/pan/mpw010) *Political
 Analysis* 24(2): 226-242.
 
 ## License

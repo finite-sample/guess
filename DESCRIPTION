@@ -12,7 +12,7 @@ Description: Provides tools to adjust estimates of learning for guessing-related
     The package helps researchers obtain more accurate estimates of actual
     learning when respondents may guess on closed-ended knowledge items.
     For theoretical background and empirical validation, see Cor and Sood (2016)
-    <https://gsood.com/research/papers/guess.pdf>.
+    <doi:10.1093/pan/mpw010>.
 URL: https://github.com/finite-sample/guess, https://finite-sample.github.io/guess/
 BugReports: https://github.com/finite-sample/guess/issues
 Depends:

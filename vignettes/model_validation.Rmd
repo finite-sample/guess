@@ -87,7 +87,7 @@ summarize_learning_comparison <- function(comparison_results) {
 
 Naive measures of learning---the difference between post-test and pre-test scores---systematically underestimate actual learning. The reason is straightforward: people who don't know the answer to a closed-ended question often guess, and guessing inflates scores. Since pre-test scores contain more guessing (people know less before the informative process), the bias is larger in the pre-test. The difference thus attenuates the true learning effect.
 
-This vignette validates the implementation of the latent class model for measuring learning against the theoretical framework from [Cor and Sood](https://gsood.com/research/papers/k_gains.pdf). We first walk through a typical analysis workflow, then derive the cell probability formulas from first principles, verify that the implementation matches these derivations, and demonstrate parameter recovery through simulation.
+This vignette validates the implementation of the latent class model for measuring learning against the theoretical framework from [Cor and Sood](https://doi.org/10.1093/pan/mpw010). We first walk through a typical analysis workflow, then derive the cell probability formulas from first principles, verify that the implementation matches these derivations, and demonstrate parameter recovery through simulation.
 
 ## Typical Workflow
 
@@ -764,9 +764,7 @@ The latent class model provides a principled way to adjust estimates of learning
 
 ## References
 
-Cor, K. and Sood, G. (2018). Measuring Learning. Working paper. https://gsood.com/research/papers/k_gains.pdf
-
-Cor, K. and Sood, G. (2016). Adjusting for Guessing. Working paper. https://gsood.com/research/papers/guess.pdf
+Cor, K., and G. Sood. 2016. [Guessing and Forgetting: A Latent Class Model for Measuring Learning](https://doi.org/10.1093/pan/mpw010). *Political Analysis* 24(2), 226–242.
 
 ## Session Info
 

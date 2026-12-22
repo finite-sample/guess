@@ -29,6 +29,11 @@ Data frame with one row per parameter containing columns:
 Performs Monte Carlo simulations to assess parameter recovery of the
 LCA model. Useful for validating estimator performance.
 }
+\details{
+Each simulation averages the fitted parameter across items before
+  computing errors. Bias and RMSE therefore describe the item average.
+  Use `n_items = 1` to assess precision for a single item.
+}
 \examples{
 \dontrun{
 # Validate no-DK model recovery

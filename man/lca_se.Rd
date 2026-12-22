@@ -33,7 +33,9 @@ excludes incomplete pairs and `"error"` rejects them.}
 \value{
 list with:
   \item{parameter_standard_error}{standard errors of parameters by item}
-  \item{mean_learning}{mean learning estimates}
+  \item{mean_learning}{mean of bootstrap learning estimates, not
+  the original point estimate. The last column in both learning matrices
+  fits the pooled transition counts across items in each resample.}
   \item{learning_standard_error}{standard error of learning by item}
 }
 \description{

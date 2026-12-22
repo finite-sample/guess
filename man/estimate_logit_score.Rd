@@ -7,7 +7,8 @@
 estimate_logit_score(
   responses,
   na_as = c("dk", "missing"),
-  missing_action = c("omit", "error")
+  missing_action = c("omit", "error"),
+  method = c("clip", "empirical")
 )
 }
 \arguments{
@@ -16,13 +17,17 @@ estimate_logit_score(
 \item{na_as}{classification of NA responses}
 
 \item{missing_action}{structural missingness handling}
+
+\item{method}{`"clip"` (default) limits the proportion correct to
+[0.0001, 0.9999] before taking log odds, as in CRAN 0.7.0.
+`"empirical"` adds half a correct and half an incorrect answer,
+using (correct + 0.5) / (observed + 1), as in GitHub 0.8.0.}
 }
 \value{
 numeric vector of logit scores (length = n individuals)
 }
 \description{
-Computes the empirical logit of each person's proportion correct. The
-denominator-aware half-count correction keeps all-observed scores finite.
+Converts each person's proportion correct to log odds.
 This is a descriptive score, not a fitted item-response model.
 }
 \details{

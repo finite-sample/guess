@@ -27,10 +27,10 @@ compare_learning_recovery <- function(n, n_items, gg = 0.35, gk = 0.30,
   if (!is.null(seed)) set.seed(seed)
 
   results <- data.frame(
-    sim = integer(n_sims),
-    cor_lca = numeric(n_sims),
-    cor_cs = numeric(n_sims),
-    lca_advantage = numeric(n_sims),
+    sim = seq_len(n_sims),
+    cor_lca = rep(NA_real_, n_sims),
+    cor_cs = rep(NA_real_, n_sims),
+    lca_advantage = rep(NA_real_, n_sims),
     stringsAsFactors = FALSE
   )
 
@@ -45,19 +45,15 @@ compare_learning_recovery <- function(n, n_items, gg = 0.35, gk = 0.30,
       {
         fit <- fit_person_lca(sim_data$pre, sim_data$post)
         p_learned_lca <- posterior_learned(fit)
-        p_learned_cs <- cross_sectional_learning_score(sim_data$pre, sim_data$post)
+        p_learned_cs <- cross_sectional_learning_score(
+          sim_data$pre, sim_data$post, method = "empirical"
+        )
 
-        results$sim[s] <- s
-        results$cor_lca[s] <- cor(p_learned_lca, true_learned, use = "complete.obs")
-        results$cor_cs[s] <- cor(p_learned_cs, true_learned, use = "complete.obs")
-        results$lca_advantage[s] <- results$cor_lca[s] - results$cor_cs[s]
+        lca <- cor(p_learned_lca, true_learned, use = "complete.obs")
+        cs <- cor(p_learned_cs, true_learned, use = "complete.obs")
+        results[s, 2:4] <- c(lca, cs, lca - cs)
       },
-      error = function(e) {
-        results$sim[s] <- s
-        results$cor_lca[s] <- NA_real_
-        results$cor_cs[s] <- NA_real_
-        results$lca_advantage[s] <- NA_real_
-      }
+      error = function(e) NULL
     )
   }
   results
@@ -85,7 +81,7 @@ summarize_learning_comparison <- function(comparison_results) {
 
 Naive measures of learning---the difference between post-test and pre-test scores---systematically underestimate actual learning. The reason is straightforward: people who don't know the answer to a closed-ended question often guess, and guessing inflates scores. Since pre-test scores contain more guessing (people know less before the informative process), the bias is larger in the pre-test. The difference thus attenuates the true learning effect.
 
-This vignette validates the implementation of the latent class model for measuring learning against the theoretical framework from [Cor and Sood](https://gsood.com/research/papers/k_gains.pdf). We first walk through a typical analysis workflow, then derive the cell probability formulas from first principles, verify that the implementation matches these derivations, and demonstrate parameter recovery through simulation.
+This vignette validates the implementation of the latent class model for measuring learning against the theoretical framework from [Cor and Sood](https://doi.org/10.1093/pan/mpw010). We first walk through a typical analysis workflow, then derive the cell probability formulas from first principles, verify that the implementation matches these derivations, and demonstrate parameter recovery through simulation.
 
 ## Typical Workflow
 
@@ -651,12 +647,13 @@ cat(sprintf("LCA correlation with true learning: %.3f\n", cor_with_truth))
 
 ### Comparison with a Cross-Sectional Score
 
-The cross-sectional baseline applies a denominator-aware empirical-logit
-transformation to proportion correct at each timepoint and then computes a
-bounded difference score. It is not a fitted IRT model:
+For this comparison we use `method = "empirical"` at both waves. Adding
+half a correct and half an incorrect response keeps log odds finite even
+when someone gets every answer right. The default, `method = "clip"`,
+limits the proportion correct to the range 0.0001 to 0.9999.
 
 ```{r cross_sectional_demo}
-p_learned_cs <- cross_sectional_learning_score(sim$pre, sim$post)
+p_learned_cs <- cross_sectional_learning_score(sim$pre, sim$post, method = "empirical")
 
 cor_cs <- cor(p_learned_cs, as.numeric(sim$learned))
 cat(sprintf("Cross-sectional correlation: %.3f\n", cor_cs))
@@ -761,9 +758,7 @@ The latent class model provides a principled way to adjust estimates of learning
 
 ## References
 
-Cor, K. and Sood, G. (2018). Measuring Learning. Working paper. https://gsood.com/research/papers/k_gains.pdf
-
-Cor, K. and Sood, G. (2016). Adjusting for Guessing. Working paper. https://gsood.com/research/papers/guess.pdf
+Cor, K., and G. Sood. 2016. [Guessing and Forgetting: A Latent Class Model for Measuring Learning](https://doi.org/10.1093/pan/mpw010). *Political Analysis* 24(2), 226–242.
 
 ## Session Info
 

@@ -18,11 +18,11 @@ test_that("validate_compatible_dataframes works correctly", {
   expect_true(validate_compatible_dataframes(df1, df2))
   expect_error(
     validate_compatible_dataframes(df1, df3),
-    "Lengths of pre_test and pst_test must be the same"
+    "Lengths of pre_test and post_test must be the same"
   )
   expect_error(
     validate_compatible_dataframes(df1, df4),
-    "Number of rows in pre_test and pst_test must be the same"
+    "Number of rows in pre_test and post_test must be the same"
   )
 })
 

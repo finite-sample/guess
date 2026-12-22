@@ -5,13 +5,14 @@
 #'   responses as true confessions on ignorance.
 #' By default, NAs are treated as acknowledgments of ignorance.
 #' @param pre_test Pre-test data frame.
-#' @param post_test Post-test data frame.
+#' @param post_test Post-test data frame with the same item names as `pre_test`,
+#'   in any order. Results follow pre-test order.
 #' @param na_as Classification of NA responses: `"dk"` (the default) treats
 #'   them as observed don't know responses; `"missing"` treats them as
 #'   structural missingness.
 #' @param missing_action How to handle structural missingness: `"omit"`
-#'   excludes it and `"error"` rejects it.
-#' @return list of pre and post adjusted responses
+#'   sets both scores to missing for each incomplete item pair and `"error"` rejects it.
+#' @return Numeric matrices `pre` and `pst` of adjusted responses in a list.
 #' @inheritSection count_item_transitions Pairing respondents
 #' @export
 #'
@@ -30,7 +31,7 @@ lca_adj <- function(
   validate_compatible_dataframes(pre_test, post_test)
 
   policy <- resolve_missing_policy(na_as, missing_action)
-  response_data <- prepare_response_data(pre_test, post_test, policy)
+  response_data <- adjustment_pairs(pre_test, post_test, policy)
   pre_test <- response_data$pre
   post_test <- response_data$post
 
@@ -60,17 +61,8 @@ lca_adj <- function(
     pk2 <- n_pst * (param_lca["gk", ] + param_lca["kk", ]) / correct_pst
   }
 
-  t1adj <- as.data.frame(mapply(function(x, y) ifelse(x == 1, y, x), pre_test, pk1))
-  t2adj <- as.data.frame(mapply(function(x, y) ifelse(x == 1, y, x), post_test, pk2))
-
-  t1adj <- sapply(t1adj, function(x) {
-    x[x == "d"] <- 0
-    x
-  })
-  t2adj <- sapply(t2adj, function(x) {
-    x[x == "d"] <- 0
-    x
-  })
-
-  list(pre = t1adj, pst = t2adj)
+  list(
+    pre = as.matrix(adjusted_scores(pre_test, pk1, 0)),
+    pst = as.matrix(adjusted_scores(post_test, pk2, 0))
+  )
 }

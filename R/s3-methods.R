@@ -232,7 +232,7 @@ print.summary.guess_gof <- function(x, ...) {
   print_coverage(x$coverage)
   print(x$statistics)
   if (all(x$statistics$df == 0L)) {
-    cat("No p-values available because the binary model has zero degrees of freedom.\n")
+    cat("No p-values available because all items have zero degrees of freedom.\n")
   }
   invisible(x)
 }

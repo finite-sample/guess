@@ -21,10 +21,10 @@ validate_dataframe <- function(x, arg_name) {
 #' @return TRUE if valid, throws error otherwise
 validate_compatible_dataframes <- function(pre_test, pst_test) {
   if (length(pre_test) != length(pst_test)) {
-    stop("Lengths of pre_test and pst_test must be the same.")
+    stop("Lengths of pre_test and post_test must be the same.")
   }
   if (nrow(pre_test) != nrow(pst_test)) {
-    stop("Number of rows in pre_test and pst_test must be the same.")
+    stop("Number of rows in pre_test and post_test must be the same.")
   }
   validate_pairing(pre_test, pst_test)
   TRUE
@@ -139,6 +139,7 @@ normalize_responses <- function(x, policy) {
 #' @return list containing normalized pre-test and post-test data
 #' @keywords internal
 prepare_response_data <- function(pre_test, pst_test, policy) {
+  items <- validate_paired_item_names(pre_test, pst_test)
   normalize_frame <- function(x) {
     out <- as.data.frame(
       lapply(x, normalize_responses, policy = policy),
@@ -150,8 +151,43 @@ prepare_response_data <- function(pre_test, pst_test, policy) {
 
   list(
     pre = normalize_frame(pre_test),
-    post = normalize_frame(pst_test)
+    post = normalize_frame(pst_test)[items]
   )
+}
+
+# Corrections must count the same respondents at both waves of each item.
+adjustment_pairs <- function(pre, post, policy) {
+  paired <- prepare_response_data(pre, post, policy)
+  incomplete <- is.na(paired$pre) | is.na(paired$post)
+  paired$pre[incomplete] <- NA_character_
+  paired$post[incomplete] <- NA_character_
+  rownames(paired$pre) <- rownames(paired$post) <- rownames(pre)
+  paired
+}
+
+adjusted_scores <- function(responses, correct, dk) {
+  out <- responses
+  for (j in seq_along(responses)) {
+    x <- responses[[j]]
+    out[[j]] <- ifelse(x == "1", correct[j], ifelse(x == "d", dk, 0))
+  }
+  out
+}
+
+align_guessing_probability <- function(probability, items) {
+  if (is.null(names(probability)) && length(probability) == 1L) {
+    return(rep(probability, length(items)))
+  }
+  if (length(probability) != length(items)) {
+    stop("guessing_probability must have length one or one entry per item.")
+  }
+  if (is.null(names(probability))) {
+    return(probability)
+  }
+  if (anyDuplicated(names(probability)) || !setequal(names(probability), items)) {
+    stop("guessing_probability names must match the item names exactly once.")
+  }
+  unname(probability[items])
 }
 
 #' Validate gamma parameter
@@ -164,8 +200,11 @@ validate_gamma <- function(gamma) {
     finite = TRUE,
     any.missing = FALSE,
     null.ok = FALSE,
-    .var.name = "gamma"
+    .var.name = "guessing_probability"
   )
+  if (any(gamma == 1)) {
+    stop("guessing_probability must be less than one.")
+  }
   TRUE
 }
 
@@ -432,19 +471,5 @@ with_preserved_seed <- function(seed, expr) {
     return(force(expr))
   }
   assert_int(seed, .var.name = "seed")
-  rng_name <- ".Random.seed"
-  had_seed <- exists(rng_name, envir = .GlobalEnv, inherits = FALSE)
-  if (had_seed) {
-    old_seed <- get(rng_name, envir = .GlobalEnv, inherits = FALSE)
-  }
-  on.exit(
-    if (had_seed) {
-      assign(rng_name, old_seed, envir = .GlobalEnv)
-    } else if (exists(rng_name, envir = .GlobalEnv, inherits = FALSE)) {
-      rm(list = rng_name, envir = .GlobalEnv)
-    },
-    add = TRUE
-  )
-  set.seed(seed)
-  force(expr)
+  withr::with_seed(seed, expr)
 }

@@ -44,10 +44,16 @@ Computes per-item Pearson diagnostics between paired observed
   [score_item_lca()] with independent transition counts or
   [cv_individual_lca()] for held-out evaluation.
 
-The binary model is saturated: its three free cell probabilities are exactly
-accounted for by its three free parameters, so it has zero degrees of freedom
-and no p-value. The don't-know model has one remaining over-identifying
-restriction and therefore one degree of freedom.
+The binary model has three free parameters for three free cell probabilities
+and no residual degrees of freedom for a standard Pearson test. Its constraints
+can still prevent an exact fit, for example when more people go from correct
+to incorrect than the reverse. The don't-know model has one over-identifying
+restriction. It compares pre-test accuracy among respondents who answered
+incorrectly at post-test with those who said they did not know, excluding
+pre-test don't-knows. An item has one degree of freedom only when both
+groups are present. Otherwise the statistic and p-value are unavailable.
+The chi-squared approximation assumes an interior fit. When a constraint
+binds, treat the residuals as descriptive and do not rely on the p-value.
 }
 \section{Pairing respondents}{
 

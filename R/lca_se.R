@@ -15,7 +15,9 @@
 #'
 #' @return  list with:
 #'   \item{parameter_standard_error}{standard errors of parameters by item}
-#'   \item{mean_learning}{mean learning estimates}
+#'   \item{mean_learning}{mean of bootstrap learning estimates, not
+#'   the original point estimate. The last column in both learning matrices
+#'   fits the pooled transition counts across items in each resample.}
 #'   \item{learning_standard_error}{standard error of learning by item}
 #'
 #' @inheritSection count_item_transitions Pairing respondents
@@ -90,6 +92,8 @@ lca_se <- function(pre_test = NULL, post_test = NULL, n_resamples = 100,
     )
   }
 
+  colnames(parameter_standard_error) <- item_names
+  colnames(mean_learning) <- colnames(learning_standard_error) <- c(item_names, "aggregate")
   row.names(mean_learning) <- row.names(learning_standard_error) <- "lca"
 
   if (nrow(parameter_standard_error) == 8) {

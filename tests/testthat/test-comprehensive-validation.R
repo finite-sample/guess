@@ -1,5 +1,3 @@
-# Comprehensive validation tests using data-raw approach
-
 test_that("All core functions work together in realistic workflow", {
   set.seed(42)
 

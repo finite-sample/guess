@@ -1,13 +1,9 @@
-# Comprehensive test battery using data-raw simulation approach
-
-test_that("Large-scale simulation data validation (based on data-raw/fakeNoDK.R)", {
-  # Generate simulation data similar to data-raw/fakeNoDK.R but scaled down
-  set.seed(76543) # Same seed as data-raw script
+test_that("Large-scale simulation data validation", {
+  set.seed(76543)
 
   n <- 50 # number of respondents (scaled down from 500)
   nitems <- 20 # number of items (scaled down from 1000)
 
-  # Generate parameters as in data-raw/fakeNoDK.R
   theta <- rnorm(n) # standard normal abilities
   diff <- seq(-2, 2, length.out = nitems) # difficulty
   gamma <- seq(.15, .45, length.out = nitems)[sample(1:nitems)] # lucky guessing (valid range)
@@ -30,7 +26,6 @@ test_that("Large-scale simulation data validation (based on data-raw/fakeNoDK.R)
     wave2[, i] <- ifelse(wave1[, i] == 0, rbinom(n, 1, learn_prob), wave1[, i])
   }
 
-  # Add guessing to create observed responses (as in data-raw)
   obs_wave1 <- wave1
   obs_wave2 <- wave2
 
@@ -106,7 +101,7 @@ test_that("Large-scale simulation data validation (based on data-raw/fakeNoDK.R)
   expect_true(std_error <= naive_error * 1.5) # Standard correction should also help
 })
 
-test_that("Don't Know simulation validation (based on data-raw/fakeDK.R)", {
+test_that("Don't Know simulation validation", {
   set.seed(54321)
 
   n <- 40

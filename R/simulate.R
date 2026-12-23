@@ -70,8 +70,8 @@
 simulate_lca <- function(n, n_items = 1, gg = 0.35, gk = 0.30, kk = 0.35,
                          gamma = 0.25, difficulty = NULL, base_rate = 0.25,
                          seed = NULL, return_classes = FALSE) {
-  assert_int(n, lower = 1L)
-  assert_int(n_items, lower = 1L)
+  assert_int(n, lower = 1L, tol = 0)
+  assert_int(n_items, lower = 1L, tol = 0)
   assert_numeric(gg, lower = 0, upper = 1, len = 1L)
   assert_numeric(gk, lower = 0, upper = 1, len = 1L)
   assert_numeric(kk, lower = 0, upper = 1, len = 1L)
@@ -213,8 +213,8 @@ simulate_lca_dk <- function(n, n_items = 1,
                             kk = 0.15, dg = 0.10, dk = 0.10,
                             dd = 0.15, gamma = 0.25, difficulty = NULL,
                             base_rate = 0.25, seed = NULL) {
-  assert_int(n, lower = 1L)
-  assert_int(n_items, lower = 1L)
+  assert_int(n, lower = 1L, tol = 0)
+  assert_int(n_items, lower = 1L, tol = 0)
   assert_numeric(gg, lower = 0, upper = 1, len = 1L)
   assert_numeric(gk, lower = 0, upper = 1, len = 1L)
   assert_numeric(gd, lower = 0, upper = 1, len = 1L)

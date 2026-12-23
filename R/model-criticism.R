@@ -341,7 +341,7 @@ cv_individual_lca <- function(
   # After checking IDs, use the same row-name rules for both resampled frames.
   pre_test <- as.data.frame(pre_test)
   post_test <- as.data.frame(post_test)[item_names]
-  assert_int(k, lower = 2L)
+  assert_int(k, lower = 2L, tol = 0)
   if (!is.null(seed)) assert_int(seed)
   if (!is.list(control)) stop("control must be a list.", call. = FALSE)
 
@@ -671,9 +671,9 @@ validate_recovery <- function(true_params, n = 500, n_items = 2,
     any.missing = FALSE,
     .var.name = "true_params"
   )
-  assert_int(n, lower = 10L)
-  assert_int(n_items, lower = 1L)
-  assert_int(n_sims, lower = 1L)
+  assert_int(n, lower = 10L, tol = 0)
+  assert_int(n_items, lower = 1L, tol = 0)
+  assert_int(n_sims, lower = 1L, tol = 0)
 
   n_params <- length(true_params)
   is_dk <- n_params == 8L

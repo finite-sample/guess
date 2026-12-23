@@ -1,5 +1,10 @@
 # guess (development version)
 
+* Simulation sizes, fold counts, iteration limits and resample counts must be
+  whole numbers. Near integers could silently yield fewer observations.
+* Retired two unused data generators that loaded `goji` and recycled the
+  first respondent’s learning probability across the sample.
+
 * `summary()` now returns a reusable object for item and person fits,
   goodness of fit and cross-validation. See `?guess_summaries` for sample
   counts, missing-response handling and convergence diagnostics. Item and

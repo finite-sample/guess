@@ -232,7 +232,7 @@ fit_person_lca <- function(
   respondent_ids <- rownames(pre_test)
   item_names <- validate_paired_item_names(pre_test, post_test)
   post_test <- post_test[item_names]
-  assert_int(max_iterations, lower = 1L, .var.name = "max_iterations")
+  assert_int(max_iterations, lower = 1L, tol = 0, .var.name = "max_iterations")
   assert_numeric(
     tolerance,
     lower = 0,

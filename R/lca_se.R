@@ -40,7 +40,7 @@ lca_se <- function(pre_test = NULL, post_test = NULL, n_resamples = 100,
   # After checking IDs, use the same row-name rules for both resampled frames.
   pre_test <- as.data.frame(pre_test)
   post_test <- as.data.frame(post_test)[item_names]
-  assert_int(n_resamples, lower = 2L, .var.name = "n_resamples")
+  assert_int(n_resamples, lower = 2L, tol = 0, .var.name = "n_resamples")
   n_items <- ncol(pre_test)
   policy <- resolve_missing_policy(na_as, missing_action)
   transmatrix <- count_item_transitions_impl(pre_test, post_test, policy = policy)

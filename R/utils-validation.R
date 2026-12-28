@@ -256,7 +256,11 @@ prepare_transition_counts <- function(x, arg_name = "transition_counts") {
   }
 
   x <- x[, expected_cells, drop = FALSE]
-  empty_items <- item_names[rowSums(x) == 0]
+  check_empty_items(item_names[rowSums(x) == 0])
+  x
+}
+
+check_empty_items <- function(empty_items) {
   if (length(empty_items) > 0L) {
     stop(
       "Every item must contain at least one transition; empty: ",
@@ -265,7 +269,6 @@ prepare_transition_counts <- function(x, arg_name = "transition_counts") {
       call. = FALSE
     )
   }
-  x
 }
 
 #' Validate subgroup parameter

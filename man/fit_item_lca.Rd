@@ -52,6 +52,13 @@ constrained latent-class model of Cor and Sood (2016) independently for
 each item. This is equivalent to calling [count_item_transitions()] followed
 by [fit_item_lca_counts()].
 }
+\details{
+For binary items with all post-test responses correct,
+`diagnostics$perfect_post_lower` gives the fraction wrong at pre-test.
+Any learning share from this fraction to one fits the observed proportions
+exactly. The optimizer returns one solution. This range describes ambiguity
+in the fit, not sampling uncertainty. The field is `NA` in other cases.
+}
 \section{Pairing respondents}{
 
 Supply rows in the same order. With automatic row names, pairing is by

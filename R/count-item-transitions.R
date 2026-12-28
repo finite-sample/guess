@@ -2,6 +2,7 @@
 #'
 #' Apply [count_transitions()] to each named item shared by pre-test and
 #' post-test data. Item columns are paired by name, not position.
+#' The name `aggregate` is reserved for pooled counts even when pooling is off.
 #'
 #' @param pre_test Data frame containing one pre-test item per column.
 #' @param post_test Data frame containing the corresponding post-test items.
@@ -49,9 +50,9 @@ count_item_transitions_impl <- function(
   validate_subgroup(subgroup, nrow(pre_test))
   assert_flag(include_aggregate, .var.name = "include_aggregate")
 
-  if (include_aggregate && "aggregate" %in% item_names) {
+  if ("aggregate" %in% item_names) {
     stop(
-      "An item cannot be named `aggregate` when include_aggregate = TRUE.",
+      "An item cannot be named `aggregate`. That name is reserved for pooled counts.",
       call. = FALSE
     )
   }
@@ -77,6 +78,7 @@ count_item_transitions_impl <- function(
 #'
 #' Apply [count_transitions()] to each named item shared by pre-test and
 #' post-test data. The response-cell schema is inferred after applying `na_as`.
+#' The name `aggregate` is reserved for pooled counts even when pooling is off.
 #'
 #' @param na_as Classification of `NA` responses: `"dk"` treats them as
 #'   observed don't-know responses and `"missing"` treats them as structural

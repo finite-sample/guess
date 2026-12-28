@@ -41,6 +41,7 @@ A visible integer matrix with items in rows and inferred transition
 \description{
 Apply [count_transitions()] to each named item shared by pre-test and
 post-test data. The response-cell schema is inferred after applying `na_as`.
+The name `aggregate` is reserved for pooled counts even when pooling is off.
 }
 \section{Pairing respondents}{
 

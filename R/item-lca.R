@@ -18,6 +18,12 @@
 #'   item. If `transition_counts` contains an `aggregate` row, its fit is stored
 #'   separately in `aggregate` and excluded from item metadata.
 #'
+#' @details For binary items with all post-test responses correct,
+#' `diagnostics$perfect_post_lower` gives the fraction wrong at pre-test.
+#' Any learning share from this fraction to one fits the observed proportions
+#' exactly. The optimizer returns one solution. This range describes ambiguity
+#' in the fit, not sampling uncertainty. The field is `NA` in other cases.
+#'
 #' @references
 #' Cor, M. K., and Sood, G. (2016). Guessing and Forgetting: A Latent Class
 #' Model for Measuring Learning. *Political Analysis*, 24(2), 226--242.
@@ -133,6 +139,12 @@ fit_item_lca_counts <- function(
 #' @return A `guess_fit` object. `diagnostics` records optimizer results by
 #'   item. An aggregate fit, when requested, is stored separately and excluded
 #'   from item metadata.
+#'
+#' @details For binary items with all post-test responses correct,
+#' `diagnostics$perfect_post_lower` gives the fraction wrong at pre-test.
+#' Any learning share from this fraction to one fits the observed proportions
+#' exactly. The optimizer returns one solution. This range describes ambiguity
+#' in the fit, not sampling uncertainty. The field is `NA` in other cases.
 #'
 #' @references
 #' Cor, M. K., and Sood, G. (2016). Guessing and Forgetting: A Latent Class

@@ -30,6 +30,13 @@ Estimate the constrained latent-class model developed by Cor and Sood
 (2016) independently for each item. The model is fitted with
 [Rsolnp::solnp()] and requires its reported convergence code to be zero.
 }
+\details{
+For binary items with all post-test responses correct,
+`diagnostics$perfect_post_lower` gives the fraction wrong at pre-test.
+Any learning share from this fraction to one fits the observed proportions
+exactly. The optimizer returns one solution. This range describes ambiguity
+in the fit, not sampling uncertainty. The field is `NA` in other cases.
+}
 \examples{
 pre_test <- data.frame(item1 = c(1, 0, 0, 1, 0))
 post_test <- data.frame(item1 = c(1, 0, 1, 1, 0))

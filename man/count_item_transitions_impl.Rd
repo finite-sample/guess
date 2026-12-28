@@ -34,6 +34,7 @@ A visible integer matrix with items in rows and transition cells in
 \description{
 Apply [count_transitions()] to each named item shared by pre-test and
 post-test data. Item columns are paired by name, not position.
+The name `aggregate` is reserved for pooled counts even when pooling is off.
 }
 \examples{
 pre_test <- data.frame(

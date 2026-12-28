@@ -269,6 +269,8 @@ fit_person_lca <- function(
     stop("No complete pre/post response pairs are available.", call. = FALSE)
   }
 
+  check_empty_items(item_names[colSums(complete) == 0])
+
   n_ind <- nrow(pre)
   n_items <- ncol(pre)
   if (is.null(start)) {

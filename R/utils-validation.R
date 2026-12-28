@@ -165,11 +165,11 @@ adjustment_pairs <- function(pre, post, policy) {
   paired
 }
 
-adjusted_scores <- function(responses, correct, dk) {
+adjusted_scores <- function(responses, correct, dk, wrong = numeric(length(responses))) {
   out <- responses
   for (j in seq_along(responses)) {
     x <- responses[[j]]
-    out[[j]] <- ifelse(x == "1", correct[j], ifelse(x == "d", dk, 0))
+    out[[j]] <- ifelse(x == "1", correct[j], ifelse(x == "d", dk, wrong[j]))
   }
   out
 }

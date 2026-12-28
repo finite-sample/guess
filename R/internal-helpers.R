@@ -275,6 +275,12 @@ fit_lca_count_row <- function(counts, item_name, is_dk, start, control) {
       objective = as.numeric(final_objective),
       evaluations = as.integer(result$nfuneval),
       iterations = as.integer(result$outer.iter),
+      # With a perfect binary post-test, x01/n fixes gk * (1 - gamma).
+      perfect_post_lower = if (!is_dk && counts[["x00"]] == 0 && counts[["x10"]] == 0) {
+        counts[["x01"]] / sum(counts)
+      } else {
+        NA_real_
+      },
       row.names = item_name
     )
   )

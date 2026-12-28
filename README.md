@@ -181,9 +181,16 @@ the estimate:
    imposes one shared trajectory across items.
 
 A correct-to-incorrect response is therefore attributed to guessing rather
-than knowledge loss. That restriction identifies the learning parameters and
-should be tested through sensitivity analysis when the interval is long or the
-content can be forgotten.
+than knowledge loss. Check sensitivity to this assumption when the interval
+is long or the content can be forgotten.
+
+Even under these assumptions, convergence need not give a unique answer.
+For a binary item everyone answers correctly at post-test, the share wrong
+at pre-test equals `gk * (1 - gamma)` in an exact fit. If that share is 40%,
+both 50% learning with 20% guessing accuracy and 80% learning with 50%
+guessing accuracy fit equally well. The fit and its summary flag the range
+from 40% to 100%. This is a set of compatible values, not a confidence
+interval. The point estimate and item mean still use the optimizer's solution.
 
 ## Diagnostics
 

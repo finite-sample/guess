@@ -40,6 +40,16 @@ new_guess_fit <- function(params, learning, n_items, n_obs,
   )
 }
 
+print_perfect_post <- function(diagnostics) {
+  lower <- diagnostics$perfect_post_lower
+  for (i in which(lower < 1)) {
+    cat(sprintf(
+      "%s: perfect post-test. Compatible learning ranges from %g to 1.\n",
+      rownames(diagnostics)[i], lower[i]
+    ))
+  }
+}
+
 #' Print method for guess_fit
 #'
 #' @param x guess_fit object
@@ -56,6 +66,7 @@ print.guess_fit <- function(x, ...) {
   learning <- as.numeric(x$learning)
   names(learning) <- colnames(x$params)
   print(round(learning, 3))
+  print_perfect_post(x$diagnostics)
 
   cat("\nUse summary() for parameter details, coef() to extract parameters.\n")
   invisible(x)
@@ -193,6 +204,7 @@ print.summary.guess_fit <- function(x, ...) {
   cat(x$n_converged, "of", x$coverage$n_items, "item fits converged\n")
   cat("\nLearning Estimates (gk", if (x$model_type == "dk") " + dk" else "", "):\n", sep = "")
   print(round(x$learning, 4))
+  print_perfect_post(x$diagnostics)
   cat("\nParameter estimates\n")
   print(round(x$params, 4))
   invisible(x)

@@ -15,7 +15,9 @@
 #'   One is undefined and rejected.
 #' @details These scores are corrections to group totals. When the observed
 #'   proportion correct falls below chance, a correct answer can receive a
-#'   negative score. Gains can therefore exceed one in absolute value.
+#'   negative score. If there are no correct answers, each wrong answer
+#' receives the penalty directly, scoring \eqn{-p/(1-p)} for guessing
+#' probability \eqn{p}. Gains can therefore exceed one in absolute value.
 #' @param knowledge_given_dont_know Numeric probability of hidden knowledge
 #'   conditional on an observed don't-know response. Must be between 0 and 1.
 #'   Defaults to 0.03.
@@ -52,22 +54,17 @@ group_adj <- function(
   validate_dk(knowledge_given_dont_know)
   policy <- resolve_missing_policy(na_as, missing_action)
   response_data <- adjustment_pairs(pre_test, post_test, policy)
-  pre_test <- response_data$pre
-  post_test <- response_data$post
+  score_wave <- function(responses) {
+    right <- vapply(responses, function(x) sum(x == "1", na.rm = TRUE), numeric(1))
+    wrong <- vapply(responses, function(x) sum(x == "0", na.rm = TRUE), numeric(1))
+    penalty <- guessing_probability / (1 - guessing_probability)
+    # Charge wrong answers directly only when no correct answer can absorb the penalty.
+    correct <- 1 - wrong * penalty / pmax(right, 1)
+    adjusted_scores(responses, correct, knowledge_given_dont_know, ifelse(right == 0, -penalty, 0))
+  }
 
-  # Adj
-  t1_guess <- 1 - mapply(function(x, y) {
-    (sum(x == 0, na.rm = TRUE) / (1 / y - 1)) /
-      sum(x == 1, na.rm = TRUE)
-  }, pre_test, guessing_probability)
-
-  t2_guess <- 1 - mapply(function(x, y) {
-    (sum(x == 0, na.rm = TRUE) / (1 / y - 1)) /
-      sum(x == 1, na.rm = TRUE)
-  }, post_test, guessing_probability)
-
-  before <- adjusted_scores(pre_test, t1_guess, knowledge_given_dont_know)
-  after <- adjusted_scores(post_test, t2_guess, knowledge_given_dont_know)
+  before <- score_wave(response_data$pre)
+  after <- score_wave(response_data$post)
   list(
     adjusted_responses = list(pre_test = before, post_test = after),
     mean_learning = colMeans(after - before, na.rm = TRUE)

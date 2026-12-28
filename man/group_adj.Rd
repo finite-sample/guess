@@ -49,7 +49,9 @@ You can also put in your best estimate of hidden knowledge behind don't know res
 \details{
 These scores are corrections to group totals. When the observed
   proportion correct falls below chance, a correct answer can receive a
-  negative score. Gains can therefore exceed one in absolute value.
+  negative score. If there are no correct answers, each wrong answer
+receives the penalty directly, scoring \eqn{-p/(1-p)} for guessing
+probability \eqn{p}. Gains can therefore exceed one in absolute value.
 }
 \section{Pairing respondents}{
 
